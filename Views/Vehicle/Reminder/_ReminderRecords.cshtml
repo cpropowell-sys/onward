@@ -16,6 +16,10 @@
 <div class="row">
     <div class="d-flex justify-content-between">
         <div class="d-flex align-items-center flex-wrap gap-2">
+            @if (Model.Any())
+            {
+                <button class="btn btn-outline-secondary hideOnPrint" type="button" onclick="onwardTechHandoff()"><i class="bi bi-clipboard me-2" aria-hidden="true"></i>Tech handoff</button>
+            }
             <span class="badge bg-success" data-aggregate-type="count">@($"{translator.Translate(userLanguage, "# of Reminders")}: {Model.Count()}")</span>
             <span class="badge bg-secondary" data-aggregate-type="pastdue-count">@($"{translator.Translate(userLanguage, "Past Due")}: {Model.Where(x => x.Urgency == ReminderUrgency.PastDue).Count()}")</span>
             <span class="badge bg-danger" data-aggregate-type="veryurgent-count">@($"{translator.Translate(userLanguage, "Very Urgent")}: {Model.Where(x => x.Urgency == ReminderUrgency.VeryUrgent).Count()}")</span>

@@ -5,190 +5,31 @@
     var userLanguage = Model.UserConfig.UserLanguage;
 }
 
-<header class="ow-heading"><h1>Settings</h1><p>Booking details, workspace preferences, and shop administration.</p></header>
+<header class="ow-heading"><h1>Settings</h1><p>Manage reminder drafts and your workspace.</p></header>
 <section class="ow-location">
-    <div><h2>Booking details</h2><p>This browser only. Use your shop address or booking link in reminder drafts.</p></div>
-    <form id="owShopForm"><label for="owShop">Address or booking link</label><input type="text" class="form-control" id="owShop" aria-label="Shop address or booking link" placeholder="Address or booking link" maxlength="220"><button type="submit" class="btn btn-success">Save on this browser</button><span role="status"></span></form>
+    <div><h2>Booking details</h2><p>Used in reminder drafts on this browser only.</p></div>
+    <form id="owShopForm"><label for="owShop">Address or booking link</label><input type="text" class="form-control" id="owShop" aria-label="Shop address or booking link" placeholder="Shop address or booking URL" oninput="this.form.querySelector('[role=status]').textContent=''" maxlength="220"><button type="submit" class="btn btn-success">Save</button><span role="status"></span></form>
 </section>
 <section class="ow-preferences" aria-labelledby="ow-preferences-title">
-<h2 id="ow-preferences-title">Workspace preferences</h2><p>Changes save automatically.</p>
-<div>
-        <div class="ow-settings-nav" aria-label="Settings categories">
-            <div><button type="button" class="btn btn-outline-primary" aria-pressed="false" onclick="loadSettingsPage(1)" data-page-nav="1">Display</button></div>
-            <div><button type="button" class="btn btn-outline-primary" aria-pressed="false" onclick="loadSettingsPage(2)" data-page-nav="2">@translator.Translate(userLanguage, "Formatting")</button></div>
-            <div><button type="button" class="btn btn-outline-primary" aria-pressed="false" onclick="loadSettingsPage(3)" data-page-nav="3">Record defaults</button></div>
+<h2 id="ow-preferences-title">Workspace preferences</h2><p>Switches and dropdowns save automatically.</p>
+<div class="ow-settings-layout">
+        <div class="ow-settings-nav" role="group" aria-label="Settings categories">
+            <div><button type="button" class="btn" aria-pressed="false" onclick="loadSettingsPage(1)" data-page-nav="1" aria-controls="ow-settings-panel-1"><i class="bi bi-display" aria-hidden="true"></i>Display</button></div>
+            <div><button type="button" class="btn" aria-pressed="false" onclick="loadSettingsPage(2)" data-page-nav="2" aria-controls="ow-settings-panel-2"><i class="bi bi-sliders" aria-hidden="true"></i>@translator.Translate(userLanguage, "Formatting")</button></div>
+            <div><button type="button" class="btn" aria-pressed="false" onclick="loadSettingsPage(3)" data-page-nav="3" aria-controls="ow-settings-panel-3"><i class="bi bi-clipboard-check" aria-hidden="true"></i>Record defaults</button></div>
             @if (User.IsInRole(nameof(UserData.IsRootUser)))
             {
-                <div><button type="button" class="btn btn-outline-primary" aria-pressed="false" onclick="loadSettingsPage(4)" data-page-nav="4">@translator.Translate(userLanguage, "Admin")</button></div>
+                <div><button type="button" class="btn" aria-pressed="false" onclick="loadSettingsPage(4)" data-page-nav="4" aria-controls="ow-settings-panel-4"><i class="bi bi-shield-lock" aria-hidden="true"></i>@translator.Translate(userLanguage, "Admin")</button></div>
             }
         </div>
         <input id="preferredGasUnit" style="display:none;" value="@Model.UserConfig.PreferredGasUnit" />
         <input id="preferredFuelMileageUnit" style="display:none;" value="@Model.UserConfig.PreferredGasMileageUnit" />
-        <div data-page="1" style="display:none;">
-            <div class="border rounded p-2 bg-secondary-subtle mb-2">
-                <div class="form-check form-switch">
-                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="showVehicleThumbnail" checked="@Model.UserConfig.ShowVehicleThumbnail">
-                    <label class="form-check-label" for="showVehicleThumbnail">@translator.Translate(userLanguage, "Show Vehicle Thumbnail in Header")</label>
-                </div>
-                <div class="form-check form-switch">
-                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="enablePersistentDialog" checked="@Model.UserConfig.EnablePersistentDialog">
-                    <label class="form-check-label" for="enablePersistentDialog">@translator.Translate(userLanguage, "Persistent Dialogs")<span class="ms-2 settingsToolTip" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="@translator.Translate(userLanguage, "Prevents Closing When Clicking Outside of Dialogs")"><i class="bi bi-question-circle"></i></span></label>
-                </div>
-            </div>
-            <div class="border rounded p-2 bg-secondary-subtle mb-2">
-                <div class="form-check form-switch">
-                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="enableCsvImports" checked="@Model.UserConfig.EnableCsvImports">
-                    <label class="form-check-label" for="enableCsvImports">@translator.Translate(userLanguage, "Enable CSV Imports")</label>
-                </div>
-                <div class="form-check form-switch">
-                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="useDescending" checked="@Model.UserConfig.UseDescending">
-                    <label class="form-check-label" for="useDescending">@translator.Translate(userLanguage, "Sort lists in Descending Order(Newest to Oldest)")</label>
-                </div>
-                <div class="form-check form-switch">
-                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="enableExtraFieldColumns" checked="@Model.UserConfig.EnableExtraFieldColumns">
-                    <label class="form-check-label" for="enableExtraFieldColumns">@translator.Translate(userLanguage, "Show Extra Field Columns")</label>
-                </div>
-            </div>
-            <div class="border rounded p-2 bg-secondary-subtle mb-2">
-                <div class="form-check form-switch">
-                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="useGridInMobile" checked="@Model.UserConfig.UseGridInMobile">
-                    <label class="form-check-label" for="useGridInMobile">@translator.Translate(userLanguage, "Use Grid in Mobile")</label>
-                </div>
-                <div class="form-check form-switch">
-                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="disableAutoZoom" checked="@Model.UserConfig.DisableAutoZoom">
-                    <label class="form-check-label" for="disableAutoZoom">@translator.Translate(userLanguage, "Disable Zoom")</label>
-                </div>
-            </div>
-            <div class="border rounded p-2 bg-secondary-subtle">
-                <div class="form-check form-switch">
-                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="showGarageSearch" checked="@Model.UserConfig.ShowSearch">
-                    <label class="form-check-label" for="showGarageSearch">@translator.Translate(userLanguage, "Show Garage Search")</label>
-                </div>
-                <div class="form-check form-switch">
-                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="hideSoldVehicles" checked="@Model.UserConfig.HideSoldVehicles">
-                    <label class="form-check-label" for="hideSoldVehicles">@translator.Translate(userLanguage, "Hide Sold Vehicles")</label>
-                </div>
-                <div class="form-check form-switch">
-                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="showCalendar" checked="@Model.UserConfig.ShowCalendar">
-                    <label class="form-check-label" for="showCalendar">@translator.Translate(userLanguage, "Show Calendar")</label>
-                </div>
-                <div class="form-check form-switch form-check-inline @(User.IsInRole(nameof(UserData.IsRootUser)) ? "" : "d-none")">
-                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="enableShopSupplies" checked="@Model.UserConfig.EnableShopSupplies">
-                    <label class="form-check-label" for="enableShopSupplies">@translator.Translate(userLanguage, "Shop Supplies")</label>
-                </div>
-            </div>
-        </div>
-        <div data-page="2" style="display:none;">
-            <div class="border rounded p-2 bg-secondary-subtle mb-2">
-                <div class="form-check form-switch">
-                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="hideZero" checked="@Model.UserConfig.HideZero">
-                    <label class="form-check-label" for="hideZero">@translator.Translate(userLanguage, "Replace $0.00 Costs with ---")</label>
-                </div>
-                <div class="form-check form-switch">
-                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="automaticDecimalFormat" checked="@Model.UserConfig.AutomaticDecimalFormat">
-                    <label class="form-check-label" for="automaticDecimalFormat">@translator.Translate(userLanguage, "Automatically Format Decimal Inputs")</label>
-                </div>
-                <div class="form-check form-switch">
-                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="useMarkDownOnSavedNotes" checked="@Model.UserConfig.UseMarkDownOnSavedNotes">
-                    <label class="form-check-label" for="useMarkDownOnSavedNotes">@translator.Translate(userLanguage, "Display Saved Notes in Markdown")</label>
-                </div>
-                <div class="form-check form-switch">
-                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="enableNotesColumnWrap" checked="@Model.UserConfig.EnableNotesColumnWrap">
-                    <label class="form-check-label" for="enableNotesColumnWrap">@translator.Translate(userLanguage, "Wrap Notes Column")</label>
-                </div>
-            </div>
-            <div class="border rounded p-2 bg-secondary-subtle">
-                <div class="form-check form-switch">
-                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="useMPG" checked="@Model.UserConfig.UseMPG">
-                    <label class="form-check-label" for="useMPG">@translator.Translate(userLanguage, "Use Imperial Calculation for Fuel Economy Calculations(MPG)")<span class="ms-2 settingsToolTip" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="@translator.Translate(userLanguage, "This Will Also Change Units to Miles and Gallons")"><i class="bi bi-question-circle"></i></span></label>
-                </div>
-                <div class="form-check form-switch">
-                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="useUKMPG" checked="@Model.UserConfig.UseUKMPG">
-                    <label class="form-check-label" for="useUKMPG">@translator.Translate(userLanguage, "Use UK MPG Calculation")<span class="ms-2 settingsToolTip" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="@translator.Translate(userLanguage, "Input Gas Consumption in Liters, it will be converted to UK Gals for MPG Calculation")"><i class="bi bi-question-circle"></i></span></label>
-                </div>
-                <div class="form-check form-switch">
-                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="useThreeDecimal" checked="@Model.UserConfig.UseThreeDecimalGasCost">
-                    <label class="form-check-label" for="useThreeDecimal">@translator.Translate(userLanguage, "Use Three Decimals For Fuel Cost")</label>
-                </div>
-                <div class="form-check form-switch">
-                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="useUnitForFuelCost" checked="@Model.UserConfig.UseUnitForFuelCost">
-                    <label class="form-check-label" for="useUnitForFuelCost">@translator.Translate(userLanguage, "Default to Fuel Unit Cost")</label>
-                </div>
-                <div class="form-check form-switch">
-                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="useThreeDecimalGasConsumption" checked="@Model.UserConfig.UseThreeDecimalGasConsumption">
-                    <label class="form-check-label" for="useThreeDecimalGasConsumption">@translator.Translate(userLanguage, "Use Three Decimals For Fuel Consumption")</label>
-                </div>
-            </div>
-        </div>
-        <div data-page="3" style="display:none;"><p>These defaults refresh reminders and help fill in records. They don’t send texts.</p>
-            <div class="border rounded p-2 bg-secondary-subtle">
-                 <div class="form-check form-switch">
-                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="enableAutoReminderRefresh" checked="@Model.UserConfig.EnableAutoReminderRefresh">
-                    <label class="form-check-label" for="enableAutoReminderRefresh">@translator.Translate(userLanguage, "Auto Refresh Lapsed Recurring Reminders")</label>
-                </div>
-                <div class="form-check form-switch">
-                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="enableAutoOdometerInsert" checked="@Model.UserConfig.EnableAutoOdometerInsert">
-                    <label class="form-check-label" for="enableAutoOdometerInsert">@translator.Translate(userLanguage, "Auto Insert Odometer Records")<span class="ms-2 settingsToolTip" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="@translator.Translate(userLanguage, "Only when Adding Service/Repair/Upgrade/Fuel Record or Completing a Plan")"><i class="bi bi-question-circle"></i></span></label>
-                </div>
-                <div class="form-check form-switch">
-                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="enableAutoFillOdometer" checked="@Model.UserConfig.EnableAutoFillOdometer">
-                    <label class="form-check-label" for="enableAutoFillOdometer">@translator.Translate(userLanguage, "Auto Fill Odometer Input")<span class="ms-2 settingsToolTip" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="@translator.Translate(userLanguage, "Only when Adding Service/Repair/Upgrade/Fuel Record or Completing a Plan")"><i class="bi bi-question-circle"></i></span></label>
-                </div>
-            </div>
-        </div>
-        <div>
-        </div>
-        @if (User.IsInRole(nameof(UserData.IsRootUser)))
-        {
-            <div data-page="4" style="display:none;">
-                <div class="border rounded p-2 bg-secondary-subtle mb-2">
-                     <div class="form-check form-switch form-check-inline">
-                        <input class="form-check-input" onChange="enableAuthCheckChanged()" type="checkbox" role="switch" id="enableAuth" checked="@Model.UserConfig.EnableAuth">
-                        <label class="form-check-label" for="enableAuth">@translator.Translate(userLanguage, "Enable Authentication")</label>
-                    </div>
-                </div>
-                <div class="border rounded p-2 bg-secondary-subtle mb-2">
-                    <span class="lead">@translator.Translate(userLanguage, "Manage Languages")</span>
-                    <div class="row">
-                        <div class="col-6 d-grid">
-                            <button onclick="showTranslationDownloader()" class="btn btn-primary btn-md text-truncate">@translator.Translate(userLanguage, "Get Translations")</button>
-                        </div>
-                        <div class="col-6 d-grid">
-                            <input onChange="uploadLanguage(this)" type="file" accept=".json" class="d-none" id="inputLanguage">
-                            <button onclick="openUploadLanguage()" class="btn btn-secondary btn-md text-truncate">@translator.Translate(userLanguage, "Upload")</button>
-                        </div>
-                    </div>
-                </div>
-                <div class="border rounded p-2 bg-secondary-subtle mb-2">
-                    <span class="lead">@translator.Translate(userLanguage, "Backups")</span>
-                    <div class="row">
-                        <div class="col-6 d-grid">
-                            <button onclick="makeBackup()" class="btn btn-primary btn-md text-truncate">@translator.Translate(userLanguage, "Create")</button>
-                        </div>
-                        <div class="col-6 d-grid">
-                            <input onChange="restoreBackup(this)" type="file" accept=".zip" class="d-none" id="inputBackup">
-                            <button onclick="openRestoreBackup()" class="btn btn-secondary btn-md text-truncate">@translator.Translate(userLanguage, "Restore")</button>
-                        </div>
-                    </div>
-                </div>
-                <div class="border rounded p-2 bg-secondary-subtle">
-                    <span class="lead">@translator.Translate(userLanguage, "Server-wide Settings")</span>
-                    <div class="row">
-                        <div class="col-6 d-grid">
-                            <button onclick="showExtraFieldModal()" class="btn btn-primary btn-md text-truncate">@translator.Translate(userLanguage, "Manage Extra Fields")</button>
-                        </div>
-                        <div class="col-6 d-grid">
-                            <a href="/setup" class="btn btn-secondary btn-md text-truncate">@translator.Translate(userLanguage, "Server Settings Configurator")</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        }
-    </div>
-    <div class="col-12 col-md-6">
+        <div id="ow-settings-panel-1" data-page="1" style="display:none;">
+            <h3>Appearance</h3>
+    <div class="ow-settings-appearance">
         <div class="row">
             <div class="col-12 col-md-6">
-                <span class="lead text-wrap">@translator.Translate(userLanguage, "Color Mode")</span>
+                <label for="defaultColorMode" class="lead">@translator.Translate(userLanguage, "Color Mode")</label>
                 <select class="form-select" onchange="updateSettings()" id="defaultColorMode">
                     <!option value="0" @(!Model.UserConfig.UseDarkMode && !Model.UserConfig.UseSystemColorMode ? "selected" : "")>@translator.Translate(userLanguage, "Light")</!option>
                     <!option value="1" @(Model.UserConfig.UseDarkMode ? "selected" : "")>@translator.Translate(userLanguage, "Dark")</!option>
@@ -196,7 +37,7 @@
                 </select>
             </div>
             <div class="col-12 col-md-6">
-                <span class="lead text-wrap">@translator.Translate(userLanguage, "Theme")</span>
+                <label for="defaultTheme" class="lead">@translator.Translate(userLanguage, "Theme")</label>
                 <div class="input-group">
                     <select class="form-select" onchange="updateSettings()" id="defaultTheme">
                         <!option value="" @(string.IsNullOrWhiteSpace(Model.UserConfig.UserTheme) ? "selected" : "")>@translator.Translate(userLanguage, "Default")</!option>
@@ -208,23 +49,23 @@
                     @if (User.IsInRole(nameof(UserData.IsRootUser))){
                         <input onChange="uploadTheme(this)" type="file" accept=".css" class="d-none" id="inputTheme">
                         <div class="input-group-text">
-                            <button type="button" class="btn btn-sm btn-primary zero-y-padding" onclick="openUploadTheme()"><i class="bi bi-upload"></i></button>
+                            <button type="button" class="btn btn-sm btn-primary zero-y-padding" aria-label="Upload theme" title="Upload theme" onclick="openUploadTheme()"><i class="bi bi-upload"></i></button>
                         </div>
                         <div class="input-group-text">
-                            <button type="button" class="btn btn-sm btn-danger zero-y-padding" onclick="deleteTheme()" @(string.IsNullOrWhiteSpace(Model.UserConfig.UserTheme) ? "disabled" : "")><i class="bi bi-trash"></i></button>
+                            <button type="button" class="btn btn-sm btn-danger zero-y-padding" aria-label="Delete theme" title="Delete theme" onclick="deleteTheme()" @(string.IsNullOrWhiteSpace(Model.UserConfig.UserTheme) ? "disabled" : "")><i class="bi bi-trash"></i></button>
                         </div>
                     }
                 </div>
             </div>
         </div>
-        <div class="row" id="visibleTabs">
+        <details class="ow-tab-options"><summary>Vehicle tabs</summary><div class="row" id="visibleTabs">
             <div class="col-12">
                 <div class="row">
                     <div class="col-11">
                         <span class="lead">@translator.Translate(userLanguage, "Visible Tabs")</span>
                     </div>
                     <div class="col-1">
-                        <button onclick="showTabReorderModal()" class="btn text-secondary btn-sm"><i class="bi bi-arrow-down-up"></i></button>
+                        <button aria-label="Reorder vehicle tabs" title="Reorder vehicle tabs" onclick="showTabReorderModal()" class="btn text-secondary btn-sm"><i class="bi bi-arrow-down-up"></i></button>
                     </div>
                 </div>
             </div>
@@ -289,9 +130,10 @@
                 </ul>
             </div>
         </div>
+        </details>
         <div class="row">
             <div class="col-12 col-md-6">
-                <span class="lead">@translator.Translate(userLanguage, "Default Tab")</span>
+                <label for="defaultTab" class="lead">@translator.Translate(userLanguage, "Default Tab")</label>
                 <select class="form-select" onchange="updateSettings()" id="defaultTab">
                     <!option @(StaticHelper.DefaultTabSelected(Model.UserConfig, ImportMode.Dashboard)) value="Dashboard">@translator.Translate(userLanguage, "Dashboard")</!option>
                     <!option @(StaticHelper.DefaultTabSelected(Model.UserConfig, ImportMode.ServiceRecord)) value="ServiceRecord">@translator.Translate(userLanguage, "Service Record")</!option>
@@ -309,7 +151,7 @@
                 </select>
             </div>
             <div class="col-12 col-md-6">
-                <span class="lead">@translator.Translate(userLanguage, "Language")</span>
+                <label for="defaultLanguage" class="lead">@translator.Translate(userLanguage, "Language")</label>
                 @if (User.IsInRole(nameof(UserData.IsRootUser)))
                 {
                     <div class="input-group">
@@ -320,10 +162,10 @@
                             }
                         </select>
                         <div class="input-group-text">
-                            <button type="button" class="btn btn-sm btn-primary zero-y-padding" onclick="showTranslationEditor()"><i class="bi bi-pencil"></i></button>
+                            <button type="button" class="btn btn-sm btn-primary zero-y-padding" aria-label="Edit language" title="Edit language" onclick="showTranslationEditor()"><i class="bi bi-pencil"></i></button>
                         </div>
                         <div class="input-group-text">
-                            <button type="button" class="btn btn-sm btn-danger zero-y-padding" @(Model.UserConfig.UserLanguage == "en_US" ? "disabled" : "") onclick="deleteLanguage()"><i class="bi bi-trash"></i></button>
+                            <button type="button" class="btn btn-sm btn-danger zero-y-padding" @(Model.UserConfig.UserLanguage == "en_US" ? "disabled" : "") aria-label="Delete language" title="Delete language" onclick="deleteLanguage()"><i class="bi bi-trash"></i></button>
                         </div>
                     </div>
                 } else
@@ -338,11 +180,176 @@
             </div>
         </div>
     </div>
-</section>
-<div class="row ow-about">
-    <div class="d-flex justify-content-center">
-        <h6 class="display-6 mt-2">About Onward</h6>
+
+            <h3>Vehicle and dialogs</h3>
+<div class="border rounded p-2 bg-secondary-subtle mb-2">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="showVehicleThumbnail" checked="@Model.UserConfig.ShowVehicleThumbnail">
+                    <label class="form-check-label" for="showVehicleThumbnail">@translator.Translate(userLanguage, "Show Vehicle Thumbnail in Header")</label>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="enablePersistentDialog" checked="@Model.UserConfig.EnablePersistentDialog">
+                    <label class="form-check-label" for="enablePersistentDialog">@translator.Translate(userLanguage, "Persistent Dialogs")<span class="ms-2 settingsToolTip" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="@translator.Translate(userLanguage, "Prevents Closing When Clicking Outside of Dialogs")"><i class="bi bi-question-circle"></i></span></label>
+                </div>
+            </div>
+            <h3>Records and lists</h3>
+<div class="border rounded p-2 bg-secondary-subtle mb-2">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="enableCsvImports" checked="@Model.UserConfig.EnableCsvImports">
+                    <label class="form-check-label" for="enableCsvImports">@translator.Translate(userLanguage, "Enable CSV Imports")</label>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="useDescending" checked="@Model.UserConfig.UseDescending">
+                    <label class="form-check-label" for="useDescending">@translator.Translate(userLanguage, "Sort lists in Descending Order(Newest to Oldest)")</label>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="enableExtraFieldColumns" checked="@Model.UserConfig.EnableExtraFieldColumns">
+                    <label class="form-check-label" for="enableExtraFieldColumns">@translator.Translate(userLanguage, "Show Extra Field Columns")</label>
+                </div>
+            </div>
+            <h3>Mobile</h3>
+<div class="border rounded p-2 bg-secondary-subtle mb-2">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="useGridInMobile" checked="@Model.UserConfig.UseGridInMobile">
+                    <label class="form-check-label" for="useGridInMobile">@translator.Translate(userLanguage, "Use Grid in Mobile")</label>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="disableAutoZoom" checked="@Model.UserConfig.DisableAutoZoom">
+                    <label class="form-check-label" for="disableAutoZoom">@translator.Translate(userLanguage, "Disable Zoom")</label>
+                </div>
+            </div>
+            <h3>Workspace tools</h3>
+<div class="border rounded p-2 bg-secondary-subtle">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="showGarageSearch" checked="@Model.UserConfig.ShowSearch">
+                    <label class="form-check-label" for="showGarageSearch">@translator.Translate(userLanguage, "Show Garage Search")</label>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="hideSoldVehicles" checked="@Model.UserConfig.HideSoldVehicles">
+                    <label class="form-check-label" for="hideSoldVehicles">@translator.Translate(userLanguage, "Hide Sold Vehicles")</label>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="showCalendar" checked="@Model.UserConfig.ShowCalendar">
+                    <label class="form-check-label" for="showCalendar">@translator.Translate(userLanguage, "Show Calendar")</label>
+                </div>
+                <div class="form-check form-switch form-check-inline @(User.IsInRole(nameof(UserData.IsRootUser)) ? "" : "d-none")">
+                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="enableShopSupplies" checked="@Model.UserConfig.EnableShopSupplies">
+                    <label class="form-check-label" for="enableShopSupplies">@translator.Translate(userLanguage, "Shop Supplies")</label>
+                </div>
+            </div>
+        </div>
+        <div id="ow-settings-panel-2" data-page="2" style="display:none;">
+            <h3>Numbers and notes</h3>
+<div class="border rounded p-2 bg-secondary-subtle mb-2">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="hideZero" checked="@Model.UserConfig.HideZero">
+                    <label class="form-check-label" for="hideZero">@translator.Translate(userLanguage, "Replace $0.00 Costs with ---")</label>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="automaticDecimalFormat" checked="@Model.UserConfig.AutomaticDecimalFormat">
+                    <label class="form-check-label" for="automaticDecimalFormat">@translator.Translate(userLanguage, "Automatically Format Decimal Inputs")</label>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="useMarkDownOnSavedNotes" checked="@Model.UserConfig.UseMarkDownOnSavedNotes">
+                    <label class="form-check-label" for="useMarkDownOnSavedNotes">@translator.Translate(userLanguage, "Display Saved Notes in Markdown")</label>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="enableNotesColumnWrap" checked="@Model.UserConfig.EnableNotesColumnWrap">
+                    <label class="form-check-label" for="enableNotesColumnWrap">@translator.Translate(userLanguage, "Wrap Notes Column")</label>
+                </div>
+            </div>
+            <h3>Fuel and mileage</h3>
+<div class="border rounded p-2 bg-secondary-subtle">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="useMPG" checked="@Model.UserConfig.UseMPG">
+                    <label class="form-check-label" for="useMPG">@translator.Translate(userLanguage, "Use Imperial Calculation for Fuel Economy Calculations(MPG)")<span class="ms-2 settingsToolTip" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="@translator.Translate(userLanguage, "This Will Also Change Units to Miles and Gallons")"><i class="bi bi-question-circle"></i></span></label>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="useUKMPG" checked="@Model.UserConfig.UseUKMPG">
+                    <label class="form-check-label" for="useUKMPG">@translator.Translate(userLanguage, "Use UK MPG Calculation")<span class="ms-2 settingsToolTip" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="@translator.Translate(userLanguage, "Input Gas Consumption in Liters, it will be converted to UK Gals for MPG Calculation")"><i class="bi bi-question-circle"></i></span></label>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="useThreeDecimal" checked="@Model.UserConfig.UseThreeDecimalGasCost">
+                    <label class="form-check-label" for="useThreeDecimal">@translator.Translate(userLanguage, "Use Three Decimals For Fuel Cost")</label>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="useUnitForFuelCost" checked="@Model.UserConfig.UseUnitForFuelCost">
+                    <label class="form-check-label" for="useUnitForFuelCost">@translator.Translate(userLanguage, "Default to Fuel Unit Cost")</label>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="useThreeDecimalGasConsumption" checked="@Model.UserConfig.UseThreeDecimalGasConsumption">
+                    <label class="form-check-label" for="useThreeDecimalGasConsumption">@translator.Translate(userLanguage, "Use Three Decimals For Fuel Consumption")</label>
+                </div>
+            </div>
+        </div>
+        <div id="ow-settings-panel-3" data-page="3" style="display:none;"><p>These defaults refresh reminders and help fill in records. They don’t send texts.</p>
+            <h3>Reminders and mileage</h3>
+<div class="border rounded p-2 bg-secondary-subtle">
+                 <div class="form-check form-switch">
+                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="enableAutoReminderRefresh" checked="@Model.UserConfig.EnableAutoReminderRefresh">
+                    <label class="form-check-label" for="enableAutoReminderRefresh">@translator.Translate(userLanguage, "Auto Refresh Lapsed Recurring Reminders")</label>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="enableAutoOdometerInsert" checked="@Model.UserConfig.EnableAutoOdometerInsert">
+                    <label class="form-check-label" for="enableAutoOdometerInsert">@translator.Translate(userLanguage, "Auto Insert Odometer Records")<span class="ms-2 settingsToolTip" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="@translator.Translate(userLanguage, "Only when Adding Service/Repair/Upgrade/Fuel Record or Completing a Plan")"><i class="bi bi-question-circle"></i></span></label>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="enableAutoFillOdometer" checked="@Model.UserConfig.EnableAutoFillOdometer">
+                    <label class="form-check-label" for="enableAutoFillOdometer">@translator.Translate(userLanguage, "Auto Fill Odometer Input")<span class="ms-2 settingsToolTip" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="@translator.Translate(userLanguage, "Only when Adding Service/Repair/Upgrade/Fuel Record or Completing a Plan")"><i class="bi bi-question-circle"></i></span></label>
+                </div>
+            </div>
+        </div>
+        @if (User.IsInRole(nameof(UserData.IsRootUser)))
+        {
+            <div id="ow-settings-panel-4" data-page="4" style="display:none;">
+                <h3>Access</h3>
+<div class="border rounded p-2 bg-secondary-subtle mb-2">
+                     <div class="form-check form-switch form-check-inline">
+                        <input class="form-check-input" onChange="enableAuthCheckChanged()" type="checkbox" role="switch" id="enableAuth" checked="@Model.UserConfig.EnableAuth">
+                        <label class="form-check-label" for="enableAuth">@translator.Translate(userLanguage, "Enable Authentication")</label>
+                    </div>
+                </div>
+                <div class="border rounded p-2 bg-secondary-subtle mb-2">
+                    <span class="lead">@translator.Translate(userLanguage, "Manage Languages")</span>
+                    <div class="row">
+                        <div class="col-6 d-grid">
+                            <button onclick="showTranslationDownloader()" class="btn btn-primary btn-md text-truncate">@translator.Translate(userLanguage, "Get Translations")</button>
+                        </div>
+                        <div class="col-6 d-grid">
+                            <input onChange="uploadLanguage(this)" type="file" accept=".json" class="d-none" id="inputLanguage">
+                            <button onclick="openUploadLanguage()" class="btn btn-secondary btn-md text-truncate">@translator.Translate(userLanguage, "Upload")</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="border rounded p-2 bg-secondary-subtle mb-2">
+                    <span class="lead">@translator.Translate(userLanguage, "Backups")</span>
+                    <div class="row">
+                        <div class="col-6 d-grid">
+                            <button onclick="makeBackup()" class="btn btn-primary btn-md text-truncate">@translator.Translate(userLanguage, "Create")</button>
+                        </div>
+                        <div class="col-6 d-grid">
+                            <input onChange="restoreBackup(this)" type="file" accept=".zip" class="d-none" id="inputBackup">
+                            <button onclick="openRestoreBackup()" class="btn btn-secondary btn-md text-truncate">@translator.Translate(userLanguage, "Restore")</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="border rounded p-2 bg-secondary-subtle">
+                    <span class="lead">@translator.Translate(userLanguage, "Server-wide Settings")</span>
+                    <div class="row">
+                        <div class="col-6 d-grid">
+                            <button onclick="showExtraFieldModal()" class="btn btn-primary btn-md text-truncate">@translator.Translate(userLanguage, "Manage Extra Fields")</button>
+                        </div>
+                        <div class="col-6 d-grid">
+                            <a href="/setup" class="btn btn-secondary btn-md text-truncate">@translator.Translate(userLanguage, "Server Settings Configurator")</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
     </div>
+</section>
+<details class="ow-about">
+    <summary>About Onward and software credits</summary>
     <div class="col-12 mx-auto py-3" style="max-width:46rem">
         <img src="/defaults/onward.svg" alt="Onward" width="170" height="40">
         <h2 class="mt-3">Plan the next visit before something breaks.</h2>
@@ -369,7 +376,7 @@
             <li class="list-group-item">QRCode-Generator</li>
         </ul></details>
     </div>
-</div>
+</details>
 
 <div class="modal fade" data-bs-focus="false" id="extraFieldModal" tabindex="-1" role="dialog" aria-hidden="true" @StaticHelper.GetStaticModalAttribute(Model.UserConfig.EnablePersistentDialog)>
     <div class="modal-dialog modal-lg" role="document">

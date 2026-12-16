@@ -9,7 +9,13 @@ html {
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+    box-shadow: none;
+}
+
+body :is(.btn,.form-check-input,.nav-link,.dropdown-item,.accordion-button):focus-visible {
+    outline: 2px solid var(--ow-focus, #334155);
+    outline-offset: 2px;
+    box-shadow: none;
 }
 
 html {
@@ -26,8 +32,7 @@ html {
 
 
     .card:hover {
-        transform: scale(1.05);
-        box-shadow: 0 10px 20px rgba(0,0,0,.12), 0 4px 8px rgba(0,0,0,.06);
+        border-color: var(--ow-line);
     }
 
 .vehicleDetailTabContainer {
@@ -415,8 +420,8 @@ html {
 }
 
     .table-context-menu > li > .dropdown-item:hover {
-        background-color: rgba(var(--bs-primary-rgb)) !important;
-        color: #fff !important;
+        background-color: var(--ow-tint) !important;
+        color: var(--ow-ink) !important;
     }
 
 html[data-bs-theme="dark"] .table-context-menu {
@@ -438,8 +443,8 @@ html[data-bs-theme="light"] .table-context-menu {
 }
 
     .garage-context-menu > li > .dropdown-item:hover {
-        background-color: rgba(var(--bs-primary-rgb)) !important;
-        color: #fff !important;
+        background-color: var(--ow-tint) !important;
+        color: var(--ow-ink) !important;
     }
 
 html[data-bs-theme="dark"] .garage-context-menu {

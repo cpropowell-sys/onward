@@ -1,0 +1,50 @@
+/* Preferences share Onward's light and dark surface tokens. */
+#settings-tab-pane { max-width: 1080px; }
+#settings-tab-pane .ow-location { align-items: flex-start; }
+#settings-tab-pane .ow-location form { grid-template-columns: minmax(0,1fr) auto; }
+#owShopForm [role=status]:empty { display: none; }
+#owShopForm .btn { padding-inline: 22px; background: var(--ow-ink); color: var(--ow-paper); border-color: transparent; }
+#owShopForm .btn:hover { background: var(--ow-focus); }
+.ow-preferences > p { font-size: 14px; margin-bottom: 20px; }
+.ow-settings-layout { display: grid; grid-template-columns: minmax(10rem,13rem) minmax(0,1fr); gap: 24px; align-items: start; }
+.ow-settings-layout .ow-settings-nav { display: grid; margin: 0; gap: 4px; }
+.ow-settings-nav [data-page-nav] { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 12px; min-height: 46px; font-size: 15px; color: var(--ow-muted); border: 0; }
+.ow-settings-nav [data-page-nav]:hover { background: var(--ow-page); color: var(--ow-ink); }
+.ow-settings-nav [aria-pressed=true] { background: var(--ow-tint); font-weight: 650; color: var(--ow-ink); }
+.ow-settings-layout [data-page] { min-width: 0; grid-column: 2; grid-row: 1; }
+.ow-settings-layout [data-page] > .border { background: transparent !important; padding: 0 !important; border: 0 !important; margin: 0 0 22px !important; }
+.ow-settings-layout h3, .ow-settings-layout span.lead { display: block; color: var(--ow-ink); font-size: 16px; font-weight: 650; margin: 0 0 8px; }
+.ow-settings-layout .form-switch { display: flex; flex-direction: row-reverse; gap: 16px; align-items: center; padding: 0; margin: 0; min-height: 48px; border-top: 1px solid var(--ow-line); }
+.ow-settings-layout .form-switch input { float: none; margin: 0; flex: none; width: 2.35em; height: 1.3em; cursor: pointer; }
+.ow-settings-layout .form-switch input:checked { background-color: var(--ow-focus); border-color: var(--ow-focus); }
+[data-bs-theme=dark] .ow-settings-layout .form-switch input:checked { background-color: #667789; border-color: #9daebb; }
+.ow-settings-layout .form-switch label { display: flex; align-items: center; flex: 1; min-height: 48px; padding: 9px 0; font-size: 15px; cursor: pointer; overflow-wrap: anywhere; }
+.ow-settings-layout .form-switch:hover { background: var(--ow-page); }
+.ow-settings-layout :is(button,select,a.btn) { min-height: 44px; }
+.ow-settings-layout :focus-visible { outline: 2px solid var(--ow-focus); outline-offset: 2px; box-shadow: none; }
+.ow-settings-appearance { margin-bottom: 22px; }
+.ow-settings-appearance .row { --bs-gutter-x: 14px; --bs-gutter-y: 8px; }
+.ow-settings-appearance label.lead { display: block; margin: 0 0 5px; font-size: 14px; font-weight: 550; }
+.ow-settings-appearance .input-group-text { padding: 0; border: 0; background: transparent; }
+.ow-settings-appearance button[aria-label] { min-width: 44px; background: transparent; color: var(--ow-muted); border: 0; }
+.ow-settings-appearance button[aria-label]:hover { color: var(--ow-ink); background: var(--ow-tint); }
+.ow-settings-appearance button.btn-danger:not(:disabled) { color: var(--bs-danger-text-emphasis); }
+.ow-tab-options { margin: 12px 0; border-block: 1px solid var(--ow-line); }
+.ow-tab-options[open] { padding-bottom: 12px; }
+.ow-tab-options summary, #settings-tab-pane .ow-about summary { cursor: pointer; padding: 12px 0; font-size: 15px; font-weight: 600; }
+#settings-tab-pane .ow-about { padding-block: 4px; }
+#visibleTabs > .col-12:first-child .row { align-items: center; }
+#visibleTabs .col-11 { flex: 1; }
+#visibleTabs .col-1 { width: auto; }
+.ow-settings-layout [data-page="4"] .text-truncate { white-space: normal; overflow-wrap: anywhere; }
+@media(max-width: 900px) {
+    .ow-settings-layout { grid-template-columns: minmax(0,1fr); gap: 20px; }
+    .ow-settings-layout [data-page] { grid-column: 1; grid-row: 2; }
+    .ow-settings-layout .ow-settings-nav { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .ow-settings-layout .ow-settings-nav [data-page-nav] { font-size: 14px; padding: 8px; gap: 7px; height: 100%; }
+}
+@media(max-width: 540px) {
+    #settings-tab-pane .ow-location form { grid-template-columns: minmax(0,1fr); }
+    .ow-settings-layout [data-page="4"] .col-6 { width: 100%; margin-block: 4px; }
+    .ow-settings-layout .form-select { font-size: 16px; }
+}

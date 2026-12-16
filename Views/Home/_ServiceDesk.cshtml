@@ -70,6 +70,17 @@
             <button type="button" onclick="document.getElementById('library-tab').click()">View templates</button>
         </section>
     } else {
+        <section class="ow-follow-panel" aria-labelledby="owFollowHeading">
+            <div class="ow-follow-summary">
+                <div><h2 id="owFollowHeading">Follow Up Today</h2><p id="owFollowCount" role="status"></p></div>
+                <label for="owFollowMode">Show
+                    <select id="owFollowMode" class="form-select"><option value="today">Due today</option><option value="later">Snoozed</option><option value="closed">Booked or closed</option></select>
+                </label>
+            </div>
+            <p>Track callback plans on this browser only. Nothing is sent or booked here.</p>
+            <div id="owFollowItems"></div>
+            <p id="owFollowFeedback" role="status"></p>
+        </section>
         <div class="desk-stats" aria-label="Filter service queue">
             <button data-filter="all" aria-pressed="true">All work<strong>@queue.Count</strong></button>
             @foreach (var k in new [] {0, 1, 2, 3}) {
@@ -99,7 +110,7 @@
                 var whyText = DriverLine("Why:");
                 var whenText = string.Join(" or ", target) + (target.Count == 2 ? ", whichever comes first" : "");
                 var editUrl = r == null ? reminderUrl : reminderUrl + "&id=" + r.Id;
-                <article class="desk-job" data-make="@v.Make" data-model="@v.Model" data-trim="@trim" data-year="@v.Year" data-plate="@v.LicensePlate" data-ref="@id" data-name="@name" data-work="@(r?.Description)" data-time="@whenText" data-why="@whyText" data-where="@whereText" data-edit="@editUrl" data-priority="@job.Priority" data-vehicle="@v.Id" data-find="@name @id @v.LicensePlate @(string.Join(" ", v.Tags)) @(r?.Description)">
+                <article class="desk-job" data-make="@v.Make" data-model="@v.Model" data-trim="@trim" data-year="@v.Year" data-plate="@v.LicensePlate" data-ref="@id" data-name="@name" data-work="@(r?.Description)" data-time="@whenText" data-why="@whyText" data-where="@whereText" data-edit="@editUrl" data-priority="@job.Priority" data-reminder="@(r?.Id)" data-vehicle="@v.Id" data-find="@name @id @v.LicensePlate @(string.Join(" ", v.Tags)) @(r?.Description)">
                     <div class="ow-car-cell"><span class="ow-row-art" aria-hidden="true"></span><div><a href="/Vehicle/Index?vehicleId=@v.Id">@name</a><small>@id @(v.LastReportedMileage > 0 ? $" · {v.LastReportedMileage:N0} {unit}" : "")</small></div></div>
                     <div><strong>@(r?.Description ?? "Set up a follow-up")</strong><small>@(target.Count == 0 ? "No target yet" : string.Join(" or ", target))</small></div>
                     <span class="desk-pill pill-@job.Priority">@(labels[job.Priority])</span>
@@ -109,12 +120,23 @@
                             <a class="desk-remind" href="@reminderUrl">+ Reminder</a>
                         } else {
                             <button type="button" class="desk-remind ow-review">Review <i class="bi bi-chevron-right"></i></button>
+                            <button type="button" class="desk-remind ow-plan-follow">Plan follow-up</button>
                         }
                     </div>
                 </article>
             }
             <div id="deskEmpty" hidden><p>No matches in this view.</p><button type="button">Show all vehicles</button></div>
         </section>
+        <dialog id="owFollowDialog" aria-labelledby="owFollowTitle">
+            <form id="owFollowForm">
+                <h2 id="owFollowTitle">Plan follow-up</h2><p id="owFollowService"></p>
+                <label for="owFollowReason">Waiting on</label>
+                <select id="owFollowReason" class="form-select"><option value="deferred">Customer deferred work</option><option value="approval">Customer approval</option><option value="parts">Parts availability</option><option value="update">Promised status update</option></select>
+                <label for="owFollowDate">Follow-up date</label>
+                <input id="owFollowDate" class="form-control" type="date" required>
+                <div class="ow-follow-actions"><button type="button" id="owFollowCancel">Cancel</button><button type="submit" class="desk-primary">Save follow-up</button></div>
+            </form>
+        </dialog>
         <dialog id="owReview" aria-labelledby="owReviewTitle">
             <div class="ow-review-head"><span id="owVehicle"></span><button type="button" onclick="this.closest('dialog').close()" aria-label="Close"><i class="bi bi-x-lg"></i></button></div>
             <h2 id="owReviewTitle"></h2>

@@ -1,0 +1,12 @@
+#desk .ow-follow-panel{padding:18px;margin:0 0 18px;border:1px solid var(--ow-line);background:var(--ow-paper);border-radius:var(--ow-panel)}
+.ow-follow-summary,.ow-follow-row,.ow-follow-actions{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap}
+.ow-follow-summary label{display:flex;align-items:center;gap:8px}
+.ow-follow-summary select{min-width:11rem}
+.ow-follow-row{padding:12px 0;border-top:1px solid var(--ow-line)}
+#owFollowItems{margin-top:10px}
+#desk .ow-follow-actions button{min-height:44px;padding:8px 12px}
+#owFollowDialog{width:min(30rem,calc(100% - 24px));max-height:90dvh;border:1px solid var(--ow-line);border-radius:var(--ow-panel);background:var(--ow-paper);color:var(--ow-ink);padding:20px}
+#owFollowDialog::backdrop{background:rgb(15 23 42 / 45%)}
+#owFollowDialog label{display:block;font-weight:600;margin-top:12px}
+#owFollowDialog .ow-follow-actions{justify-content:flex-end;margin-top:18px}
+@media(max-width:540px){.ow-follow-row{align-items:flex-start}.ow-follow-summary label,.ow-follow-summary select{flex:1}.ow-follow-actions{justify-content:flex-start}}

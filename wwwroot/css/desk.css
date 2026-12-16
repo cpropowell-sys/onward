@@ -7,10 +7,10 @@ body:has(#garage-tab-pane.active){background:#f4f6f3}
 #desk p,#desk small{color:var(--quiet);line-height:1.5;font-size:14px;margin-top:5px}
 #desk small{display:block}
 #desk button,#desk .desk-remind{border-radius:10px;background:var(--paper);color:var(--ink);font:600 14px system-ui;border:1px solid var(--line);padding:12px 17px;min-height:46px;transition:background .15s}
-#desk button:hover,#desk .desk-remind:hover{background:#dcecdf;color:#153c30}
+#desk button:hover,#desk .desk-remind:hover{background:var(--ow-tint);color:var(--ow-ink)}
 #desk .desk-primary{color:white;background:var(--pine);border-color:var(--pine)}
-#desk .desk-primary:hover{background:#235748;color:white}
-#desk :focus-visible{outline:3px solid #279976;outline-offset:3px}
+#desk .desk-primary:hover{background:var(--ow-action-hover);color:white;border-color:var(--ow-action-hover)}
+#desk :focus-visible{outline:2px solid var(--ow-focus);outline-offset:3px}
 .desk-head,.desk-tools,.desk-actions,.desk-links{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .desk-head{margin-bottom:24px}
 .desk-actions i{margin-right:6px}
@@ -29,10 +29,10 @@ body:has(#garage-tab-pane.active){background:#f4f6f3}
 #desk h3{font-weight:650;font-size:18px;letter-spacing:-.03em;margin:16px 0 8px}
 .desk-stats{grid-template-columns:repeat(4,1fr);margin-bottom:22px}
 #desk .desk-stats button{text-align:left;padding:18px 22px;color:var(--quiet)}
-#desk .desk-stats button:hover{border-color:#5a917a}
-#desk .desk-stats button[aria-pressed=true]{background:var(--pine);color:white;border-color:var(--pine)}
+#desk .desk-stats button:hover{border-color:var(--ow-muted)}
+#desk .desk-stats button[aria-pressed=true]{background:transparent;color:var(--ow-ink);border-color:var(--ow-ink)}
 .desk-stats strong{display:block;font-size:32px;font-weight:620;line-height:1.3;margin-top:7px;letter-spacing:-.05em;color:var(--ink)}
-.desk-stats [aria-pressed=true] strong{color:#def887}
+.desk-stats [aria-pressed=true] strong{color:var(--ow-ink)}
 .desk-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:#9eaaa5}
 .dot-0{background:#ed715f}.dot-1{background:#e7a837}
 .desk-tools{padding:22px}

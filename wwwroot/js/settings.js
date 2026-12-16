@@ -514,18 +514,25 @@ function searchTranslations() {
     }
 }
 function loadSettingsPage(pageNumber) {
-    $('[data-page-nav]').removeClass('btn-primary').attr('aria-pressed','false');
-    $('[data-page-nav]').addClass('btn-outline-primary');
-    $(`[data-page-nav="${pageNumber}"]`).removeClass('btn-outline-primary');
-    $(`[data-page-nav="${pageNumber}"]`).addClass('btn-primary').attr('aria-pressed','true');
-    $('[data-page]').hide();
-    $(`[data-page="${pageNumber}"]`).show();
-    sessionStorage.setItem('settingsSubTab', pageNumber);
+    const root = document.querySelector('.ow-preferences');
+    if (!root) return;
+    const panels = Array.from(root.querySelectorAll('[data-page]'));
+    const page = panels.some(panel => panel.dataset.page === String(pageNumber)) ? String(pageNumber) : '1';
+    root.querySelectorAll('[data-page-nav]').forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.pageNav === page));
+    });
+    panels.forEach(panel => { panel.style.display = panel.dataset.page === page ? 'block' : 'none'; });
+    try { sessionStorage.setItem('settingsSubTab', page); } catch { /* Storage may be disabled. */ }
 }
 function renderSettingsSubTab() {
-    let storedSubTab = sessionStorage.getItem('settingsSubTab');
-    if (storedSubTab == null || storedSubTab == undefined || $(`[data-page="${storedSubTab}"]`).length == 0) {
-        storedSubTab = 1;
+    let page = '1';
+    try { page = sessionStorage.getItem('settingsSubTab') || page; } catch { /* Use Display. */ }
+    loadSettingsPage(page);
+    const tabs = document.querySelector('.ow-preferences .ow-tab-options');
+    if (tabs) {
+        try { tabs.open = sessionStorage.getItem('owTabsExpanded') === 'true'; } catch { /* Keep collapsed. */ }
+        tabs.ontoggle = () => {
+            try { sessionStorage.setItem('owTabsExpanded', String(tabs.open)); } catch { /* Retain the current view. */ }
+        };
     }
-    loadSettingsPage(storedSubTab);
 }

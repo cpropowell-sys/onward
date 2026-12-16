@@ -43,6 +43,7 @@ function initOnwardDesk() {
     }
     filters.forEach(btn => btn.onclick = () => { priority = btn.dataset.filter; update(); });
     desk.querySelectorAll('.ow-review').forEach(btn => btn.onclick = () => onwardReview(btn.closest('.desk-job').dataset));
+    initOnwardFollowups(desk, jobs.map(job => job.row));
     search.oninput = update;
     desk.querySelector('#deskEmpty button').onclick = () => { search.value = ''; category.value = ''; priority = 'all'; update(); search.focus(); };
     update();

@@ -1024,3 +1024,38 @@ function mountDriverMessage() {
         if (box.open && !box.contains(event.target)) refresh();
     });
 }
+
+// Local, explicit technician handoff. No plate, VIN, notes or outbound messages.
+function onwardTechHandoff() {
+    const pane = document.getElementById('reminder-tab-pane');
+    const lines = [];
+    for (const row of pane.querySelectorAll('tbody tr[data-rowid]')) {
+        if (!row.getClientRects().length) continue;
+        const cell = key => row.querySelector('[data-column="' + key + '"]')?.textContent.trim().replace(/\s+/g, ' ') || '';
+        const date = cell('date'), distance = cell('odometer');
+        lines.push([cell('urgency'), cell('description') || 'Reminder',
+            date && date !== '---' ? 'Due ' + date : '',
+            distance && distance !== '---' ? 'Odometer ' + distance : ''].filter(Boolean).join(' · '));
+    }
+    if (!lines.length) return Swal.fire({titleText:'No reminders in view',text:'Clear the filters or add a reminder first.'});
+    const label = document.querySelector('[data-ow-tech-vehicle]')?.dataset.owTechVehicle || 'Vehicle';
+    return Swal.fire({
+        titleText:'Technician handoff',
+        text:'Review the visible reminders before copying. Nothing is sent.',
+        input:'textarea', inputValue:[label, ...lines.map(line => '• ' + line)].join('\n'),
+        inputAttributes:{'aria-label':'Internal reminder summary', rows:'7'},
+        showCancelButton:true, confirmButtonText:'Copy handoff',
+        preConfirm: async value => {
+            if (!value.trim()) return Swal.showValidationMessage('Enter a summary first.');
+            try { await navigator.clipboard.writeText(value); }
+            catch {
+                Swal.getInput().select();
+                Swal.showValidationMessage('Copy the selected text manually.');
+                return false;
+            }
+            return true;
+        }
+    }).then(result => {
+        if (result.isConfirmed) Swal.fire({toast:true,position:'top',titleText:'Handoff copied',showConfirmButton:false,timer:1600});
+    });
+}
