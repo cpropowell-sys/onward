@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Service messages · Onward customer preview</title>
+<link rel="stylesheet" href="../css/onward.css">
+<link rel="stylesheet" href="customer.css">
+<script src="customer.js" defer></script>
+</head>
+<body>
+<header><div class="wrap bar"><strong><img src="../defaults/onward-mark.svg" alt="" width="30" height="30">Onward</strong><span>Customer preview</span></div></header>
+<main class="wrap">
+<h1>Service messages</h1>
+<p class="notice">Sample visit only. No messages, bookings or reminders will be sent.</p>
+<div class="columns">
+<section class="thread" aria-labelledby="subject">
+<div class="heading"><div><p>North Coast Auto</p><h2 id="subject">Tire rotation</h2></div><span class="tag">For review</span></div>
+<div class="conversation">
+<p class="byline"><b>Sam · Service advisor</b> <time>10:15 AM</time></p>
+<div class="bubble">Hi Maya, we checked your Tacoma. The front tires are wearing a little faster than the rear tires. A rotation helps them wear more evenly.</div>
+<div class="bubble">We recommend a rotation at 30,000 miles. The estimate is $35. Would you like me to check available times?</div>
+<div id="reply" class="bubble outgoing" hidden></div>
+</div>
+<div class="decision">
+<h3>Preview your reply</h3>
+<div class="actions">
+<button type="button" data-action="request">Ask for times</button>
+<button type="button" data-action="snooze">Remind me in 7 days</button>
+<button type="button" data-action="ack">Already handled</button>
+</div>
+<p id="feedback" role="status">Choose a response to see what the shop would receive.</p>
+<button type="button" id="reset" hidden>Clear reply</button>
+</div>
+</section>
+<aside>
+<section aria-labelledby="visit"><h2 id="visit">Visit details</h2>
+<p>2024 Toyota Tacoma TRD Off-Road</p>
+<ol>
+<li>Checked in <span>9:00 AM</span></li>
+<li>Inspection complete <span>10:10 AM</span></li>
+<li id="stage">Waiting for your reply</li>
+</ol>
+</section>
+<section aria-labelledby="deviceLabel"><h2 id="deviceLabel"><label for="device">Your phone <small>Optional</small></label></h2>
+<select id="device" aria-describedby="deviceHelp"><option value="">Skip</option><option value="apple">Apple iPhone</option><option value="android">Android</option><option value="other">Other</option></select>
+<p id="deviceHelp">Choose a phone to see its preview tip. This choice stays on this page.</p>
+<p id="tip" role="status"></p>
+</section>
+</aside>
+</div>
+<noscript>Turn on JavaScript to try the sample replies.</noscript>
+</main>
+</body></html>
