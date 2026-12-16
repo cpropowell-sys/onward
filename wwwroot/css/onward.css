@@ -167,3 +167,18 @@ body :is(.form-control,.form-select),#desk .desk-tools input{font-size:16px}
 .ow-intake .accordion-button{padding:13px 2px;font-size:14px}
 .ow-intake .ow-combo:has(.is-invalid) input{background-image:none}
 .ow-intake .ow-combo:has(.is-invalid) button{color:#b63e36}
+
+/* Driver text preview: preserve the service desk and its existing design tokens. */
+#owReview{max-height:min(89dvh,840px);overflow:auto}
+#owReview .ow-preview-controls{padding:12px 16px;border:1px solid var(--ow-line);border-radius:var(--ow-panel);background:var(--ow-paper)}
+#owReview .ow-preview-controls input,#owReview .ow-preview-controls select,#owReview .ow-voice-actions button,#owReview .ow-buttons>*{min-height:var(--ow-field)}
+#owReview .ow-preview-controls label span{color:var(--ow-muted);font-weight:400}
+#owReview .ow-preview-controls>label:first-child{margin-top:0}
+#owReview .ow-shop-voice{margin-top:12px}
+#owReview summary{padding:10px 0;min-height:var(--ow-field);font-weight:600;cursor:pointer}
+#owReview .ow-voice-actions,#owReview .ow-message-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+#owReview .ow-voice-actions{justify-content:flex-start}
+#owReview #owVideoHint,#owReview #owPreviewOnly,#owReview #owDraftCount{color:var(--ow-muted);font-size:14px;margin:6px 0}
+#owReview #owWatchVideo{display:inline-block;margin-top:4px;text-decoration:underline;text-underline-offset:3px}
+#owReview [hidden]{display:none!important}
+#owReview :focus-visible{outline:2px solid var(--ow-focus);outline-offset:2px}

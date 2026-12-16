@@ -87,24 +87,127 @@ async function onwardLibrary() {
         hint.textContent = vehicles.length ? 'Confirm the service interval before saving.' : 'Add a vehicle to use this template.';
     } catch { hint.textContent = 'Couldn’t load vehicles. Reopen Templates to retry.'; }
 }
+const onwardVoiceKey = 'onward.shop.voice.v1';
+let onwardSessionVoice = {owner:'',tone:'warm',opening:'',videos:{}};
+function onwardHttps(value) {
+    const text = String(value ?? '').trim();
+    if (!text || text.length > 500 || !/^https:\/\/[^/]/i.test(text) || /[\s\\]/u.test(text)) return '';
+    try {
+        const url = new URL(text);
+        if (url.protocol !== 'https:' || !url.hostname || url.username || url.password) return '';
+        return url.href;
+    } catch { return ''; }
+}
+const onwardLine = (value,max) => String(value ?? '').replace(/\s+/gu,' ').trim().slice(0,max);
+function onwardDriverText(job, voice) {
+    if (!job.work || !job.time || !job.where || !job.why) return '';
+    const driver = onwardLine(voice.driver,40), owner = onwardLine(voice.owner,45);
+    const name = onwardLine(job.vehicle,130), service = onwardLine(job.work,150);
+    const greet = driver ? 'Hi '+driver+',' : 'Hi there,';
+    const who = owner ? " it’s "+owner+" from the shop." : '';
+    const custom = voice.tone === 'custom' ? onwardLine(voice.opening,160) : '';
+    const status = job.due ? ' is due for ' : ' is coming up on ';
+    const line = voice.tone === 'direct' ? name+' · '+service : 'Your '+name+status+service+'.';
+    const when = 'When: '+job.time, where = 'Where: '+job.where, why = 'Why: '+job.why;
+    const video = onwardHttps(voice.video);
+    return [greet+who+(custom?' '+custom:''),line,when,where,why,
+        ...(video?['Service video: '+video]:[]),
+        voice.tone === 'direct' ? 'Reply to book a visit.' : 'Want me to help find a time? Just reply.'].join('\n');
+}
+function onwardSavedVoice() {
+    try {
+        const raw = localStorage.getItem(onwardVoiceKey);
+        if (raw) {
+            const s = JSON.parse(raw);
+            if (s && typeof s === 'object' && !Array.isArray(s)) return s;
+        }
+    } catch { /* Session defaults are still available. */ }
+    return onwardSessionVoice;
+}
 function onwardReview(d) {
     const el = id => document.getElementById(id);
     const where = d.where || onwardLocation(), why = d.why || onwardServices.find(([t])=>t===d.work)?.[1];
+    const vehicle = [d.year,d.make,d.model,d.trim].filter(Boolean).join(' ') || (d.name || '').split(' · ')[0];
     el('owReviewTitle').textContent = d.work;
-    el('owVehicle').textContent = d.name;
-    if(d.make) el('owVehicle').prepend(OnwardUI.car(d.make,d.model));
-    el('owWhen').textContent = d.time;
+    el('owVehicle').textContent = vehicle;
+    el('owWhen').textContent = d.time || 'Add a service date or mileage target';
     el('owWhere').textContent = where || 'Add your shop location in Settings';
     el('owWhy').textContent = why || 'Add a Why: line to the reminder notes';
     el('owEdit').href = d.edit;
     const copy = el('owCopy'), msg = el('owDraft'), note = el('owFeedback');
-    copy.disabled = !where || !why || !d.time;
-    msg.value = copy.disabled ? '' : [d.name + ' · ' + d.work, 'When: ' + d.time, 'Where: ' + where, 'Why: ' + why].join('\n\n');
-    note.textContent = copy.disabled ? 'Complete the missing details before copying.' : 'Review before sharing. Copying does not send a message.';
-    copy.onclick = async () => {
-        try { await navigator.clipboard.writeText(msg.value); note.textContent = 'Copied. Paste into your text or email app.'; }
-        catch { msg.select(); note.textContent = 'Use Copy on the selected text.'; }
+    const driver = el('owDriver'), owner = el('owOwner'), tone = el('owTone'), opening = el('owOpening');
+    const video = el('owVideo'), watch = el('owWatchVideo'), counter = el('owDraftCount');
+    const refresh = el('owRefreshDraft'), save = el('owSaveVoice'), saved = onwardSavedVoice();
+    const serviceKey = '$'+onwardLine(d.work,150).toLowerCase();
+    const videos = saved.videos && typeof saved.videos === 'object' && !Array.isArray(saved.videos) ? {...saved.videos} : {};
+    const job = {vehicle,work:d.work,time:d.time,where,why,due:String(d.priority)==='0'};
+    driver.value = '';
+    owner.value = onwardLine(saved.owner,45);
+    tone.value = ['warm','direct','custom'].includes(saved.tone) ? saved.tone : 'warm';
+    opening.value = onwardLine(saved.opening,160);
+    video.value = onwardHttps(videos[serviceKey]);
+    const toggleOpening = () => { el('owOpeningLabel').hidden = opening.hidden = tone.value !== 'custom'; };
+    const count = () => {
+        counter.textContent = msg.value ? [...msg.value].length+' characters' : '';
+        copy.disabled = !job.work || !job.time || !job.where || !job.why || !msg.value.trim();
     };
+    const values = () => ({driver:driver.value,owner:owner.value,tone:tone.value,opening:opening.value,video:video.value});
+    const videoError = () => Boolean(video.value.trim() && !onwardHttps(video.value));
+    const invalidVideo = () => {
+        note.textContent = 'Use a valid HTTPS video link, or leave the field blank.';
+        video.setAttribute('aria-invalid','true');
+        video.focus();
+    };
+    let manualEdit=false;
+    function build() {
+        const link = onwardHttps(video.value);
+        watch.hidden = !link;
+        if (link) watch.href = link; else watch.removeAttribute('href');
+        video.removeAttribute('aria-invalid');
+        msg.value = onwardDriverText(job, values());
+        manualEdit=false;
+        msg.disabled = !job.work || !job.time || !job.where || !job.why;
+        note.textContent = msg.disabled ? 'Complete the missing reminder details before copying.' : '';
+        count();
+    }
+    msg.oninput = () => {manualEdit=true;count()};
+    const refreshWhenClean = () => {
+        if(videoError()) {
+            watch.hidden=true;
+            watch.removeAttribute('href');
+            note.textContent='Use a valid HTTPS video link, or leave the field blank.';
+            return;
+        }
+        if (!manualEdit) build();
+        else note.textContent='Update preview to apply the new settings to your edited draft.';
+    };
+    driver.oninput = owner.oninput = opening.oninput = refreshWhenClean;
+    tone.onchange = () => {toggleOpening();refreshWhenClean()};
+    video.onchange = refreshWhenClean;
+    refresh.onclick = () => {
+        if (videoError()) {invalidVideo();return}
+        if (manualEdit && !confirm('Replace your edited text with a new preview?')) return;
+        build();
+    };
+    save.onclick = () => {
+        if (videoError()) {invalidVideo();return}
+        video.removeAttribute('aria-invalid');
+        const v = values(), link = onwardHttps(v.video);
+        if (link) videos[serviceKey] = link; else delete videos[serviceKey];
+        onwardSessionVoice = {owner:onwardLine(v.owner,45),tone:v.tone,opening:onwardLine(v.opening,160),videos};
+        try {
+            localStorage.setItem(onwardVoiceKey,JSON.stringify(onwardSessionVoice));
+            note.textContent = 'Shop defaults saved in this browser. No driver name saved.';
+        } catch { note.textContent = 'Browser storage unavailable. Defaults are kept for this page only.'; }
+    };
+    copy.onclick = async () => {
+        if (copy.disabled) return;
+        if (videoError()) {invalidVideo();return}
+        try { await navigator.clipboard.writeText(msg.value); note.textContent = 'Copied. Nothing was sent.'; }
+        catch { msg.focus();msg.select(); note.textContent = 'Text selected. Use Copy on your device.'; }
+    };
+    toggleOpening();
+    build();
     el('owReview').showModal();
 }
 

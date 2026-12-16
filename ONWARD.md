@@ -8,3 +8,12 @@ Use this branch as the Railway GitHub source. The upstream Compose file pulls st
 4. Configure SMTP and a scheduled reminder job separately. Check the actual email with a test account before relying on it. Templates populate notes, not outbound messages. No SMS provider is configured.
 
 Use one shop per instance until tenant isolation is implemented. Back up the volume before upgrades. See the upstream LICENSE for LubeLogger attribution.
+
+
+## Owner-style reminder preview
+
+From **Service desk → Review**, add the driver's first name for the current draft. In **Shop voice and service video**, set an optional owner name, choose a writing style, and optionally add a shop-approved HTTPS video link for the selected service. Review or edit the exact text before clicking **Copy text**. Nothing sends automatically. Saved shop defaults and video links are local to this browser; the driver's name and edited draft are not saved.
+
+### Before adding SMS delivery
+
+Use a verified shop sender, record customer opt-in and opt-outs, apply the customer's local quiet hours, and recheck whether the service is booked, completed, or no longer due. Make retries idempotent, log delivery, and test with approved internal numbers before any customer rollout. No SMS integration or schedule is enabled by this preview.

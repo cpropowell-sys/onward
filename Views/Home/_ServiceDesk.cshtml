@@ -107,10 +107,29 @@
             <div class="ow-review-head"><span id="owVehicle"></span><button type="button" onclick="this.closest('dialog').close()" aria-label="Close"><i class="bi bi-x-lg"></i></button></div>
             <h2 id="owReviewTitle"></h2>
             <dl><dt>When</dt><dd id="owWhen"></dd><dt>Where</dt><dd id="owWhere"></dd><dt>Why</dt><dd id="owWhy"></dd></dl>
-            <label for="owDraft">Driver message</label>
-            <textarea id="owDraft" class="form-control" readonly rows="7"></textarea>
+            <div class="ow-preview-controls">
+                <label for="owDriver">Driver first name <span>(optional)</span></label>
+                <input type="text" id="owDriver" class="form-control" maxlength="40" autocomplete="off" placeholder="e.g. Maya" />
+                <details class="ow-shop-voice">
+                    <summary>Shop voice and service video</summary>
+                    <label for="owOwner">Owner name <span>(optional)</span></label>
+                    <input type="text" id="owOwner" class="form-control" maxlength="45" placeholder="e.g. Daniel" />
+                    <label for="owTone">Writing style</label>
+                    <select id="owTone" class="form-select"><option value="warm">Warm and conversational</option><option value="direct">Short and direct</option><option value="custom">My own opening</option></select>
+                    <label id="owOpeningLabel" for="owOpening" hidden>Your opening line <span>(optional)</span></label>
+                    <textarea id="owOpening" class="form-control" maxlength="160" rows="2" hidden placeholder="e.g. Quick heads-up from the shop."></textarea>
+                    <label for="owVideo">Service video link <span>(optional)</span></label>
+                    <input type="url" id="owVideo" class="form-control" maxlength="500" autocomplete="off" inputmode="url" placeholder="https://" aria-describedby="owVideoHint" />
+                    <p id="owVideoHint">Add a shop-approved HTTPS link for this service.</p>
+                    <div class="ow-voice-actions"><button type="button" id="owRefreshDraft" class="btn btn-outline-secondary">Update preview</button><button type="button" id="owSaveVoice" class="btn btn-outline-secondary">Save shop defaults</button></div>
+                </details>
+            </div>
+            <div class="ow-message-heading"><label for="owDraft">Driver text preview</label><small id="owDraftCount"></small></div>
+            <textarea id="owDraft" class="form-control" rows="7" aria-describedby="owPreviewOnly"></textarea>
+            <p id="owPreviewOnly">Preview only. Copying does not text the driver.</p>
+            <a id="owWatchVideo" hidden target="_blank" rel="noopener noreferrer">Open service video (new tab)</a>
             <p id="owFeedback" role="status"></p>
-            <div class="ow-buttons"><a class="btn btn-outline-secondary" id="owEdit">Edit reminder</a><button class="desk-primary" id="owCopy" type="button">Copy message</button></div>
+            <div class="ow-buttons"><a class="btn btn-outline-secondary" id="owEdit">Edit reminder</a><button class="desk-primary" id="owCopy" type="button">Copy text</button></div>
         </dialog>
     }
     </div>
