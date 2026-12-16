@@ -3,7 +3,8 @@
 @{
     ViewData["Title"] = "Automation planner";
     var unavailable = (bool?)ViewData["StorageUnavailable"] == true;
-    var trialState = (OnwardTwilioTrial.State?)ViewData["TwilioTrialState"] ?? OnwardTwilioTrial.State.NotStaging;
+    var trial = (OnwardTwilioTrial.Availability?)ViewData["TwilioTrial"]
+        ?? new OnwardTwilioTrial.Availability(OnwardTwilioTrial.State.NotStaging, 0);
     var notice = TempData["PilotNotice"] as string;
     static string Explain(string scenario) => scenario switch
     {
@@ -71,29 +72,30 @@
             <p>Not configured. Add the Twilio test credentials in Railway and enable the test to check the connection. Simulations work without Twilio.</p>
         }
     </section>
-    @if (trialState != OnwardTwilioTrial.State.NotStaging)
+    @if (trial.State != OnwardTwilioTrial.State.NotStaging)
     {
         <section class="ow-pilot-history" aria-labelledby="ow-trial-title">
-            <h2 id="ow-trial-title">Send one Twilio trial text</h2>
-            @if (trialState == OnwardTwilioTrial.State.Ready)
+            <h2 id="ow-trial-title">Twilio trial texts</h2>
+            @if (trial.State == OnwardTwilioTrial.State.Ready)
             {
-                <p>This sends one real SMS using Twilio’s built-in appointment reminder to the number configured on Railway. It won’t turn on automated reminders.</p>
+                <p><strong>@trial.Remaining of @OnwardTwilioTrial.AttemptLimit attempts remaining.</strong> Allow @OnwardTwilioTrial.CooldownSeconds seconds between sends.</p>
+                <p>Each confirmed attempt requests one real SMS using Twilio’s built-in appointment reminder to the number configured on Railway. It won’t turn on automated reminders.</p>
                 <form asp-controller="OnwardPilot" asp-action="SendTwilioTrial" method="post">
                     <label for="ow-confirm-trial"><input type="checkbox" id="ow-confirm-trial" name="confirm" value="yes" required /> The configured number is mine and it’s verified in Twilio. Send me one trial text.</label>
                     <button type="submit" class="btn btn-outline-secondary">Send one trial SMS</button>
                 </form>
             }
-            else if (trialState == OnwardTwilioTrial.State.AlreadyAttempted)
+            else if (trial.State == OnwardTwilioTrial.State.Exhausted)
             {
-                <p>The one trial attempt for this staging app data has been used. Check Twilio Logs for its status. Onward won’t retry.</p>
+                <p>0 of @OnwardTwilioTrial.AttemptLimit attempts remaining. Check Twilio Logs for delivery status.</p>
             }
-            else if (trialState == OnwardTwilioTrial.State.Unavailable)
+            else if (trial.State == OnwardTwilioTrial.State.Unavailable)
             {
                 <p>Staging data storage isn’t available, so the trial send is blocked.</p>
             }
             else
             {
-                <p>Not configured. Add the Limited Trial credentials and your verified US phone number in Railway staging to enable this separate one-time test.</p>
+                <p>Not configured. Add the Limited Trial credentials and your verified US phone number in Railway staging to enable manual trial texts.</p>
             }
         </section>
     }

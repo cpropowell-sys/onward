@@ -22,7 +22,7 @@ public sealed class OnwardPilotController(OnwardPilotPlanner planner, IConfigHel
     {
         if (!Available()) return StatusCode(403);
         ViewData["TwilioReady"] = OnwardTwilioTestProbe.Ready;
-        ViewData["TwilioTrialState"] = OnwardTwilioTrial.GetState(TrialDataRoot);
+        ViewData["TwilioTrial"] = OnwardTwilioTrial.GetAvailability(TrialDataRoot);
         try { return View(planner.Read()); }
         catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException)
         {
@@ -45,8 +45,8 @@ public sealed class OnwardPilotController(OnwardPilotPlanner planner, IConfigHel
     public async Task<IActionResult> SendTwilioTrial([FromForm] string? confirm, CancellationToken cancellationToken)
     {
         if (!Available() || !OnwardTwilioTrial.IsStaging) return StatusCode(403);
-        if (!ModelState.IsValid || confirm != "yes") return BadRequest("Confirm the one trial text first.");
-        TempData["PilotNotice"] = await OnwardTwilioTrial.SendOnceAsync(TrialDataRoot, cancellationToken);
+        if (!ModelState.IsValid || confirm != "yes") return BadRequest("Confirm this trial text first.");
+        TempData["PilotNotice"] = await OnwardTwilioTrial.SendAttemptAsync(TrialDataRoot, cancellationToken);
         return RedirectToAction(nameof(Index));
     }
 
