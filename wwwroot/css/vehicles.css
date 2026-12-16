@@ -1,6 +1,5 @@
 /* Onward vehicle library. Shared theme tokens live in onward.css. */
 .ow-motor{display:inline-flex;align-items:center;width:72px;flex:none;vertical-align:middle}
-.ow-motor svg{display:block;width:100%;height:auto}
 .ow-marque{display:inline-flex;align-items:center;justify-content:center;flex:none;font:720 10px/1 var(--ow-font);letter-spacing:-.03em;border-radius:7px;color:var(--ow-accent);background:var(--ow-tint);min-width:29px;height:24px;padding:0 4px}
 #desk .ow-picker{margin:0 0 26px}
 .ow-picker-bar,.ow-modes,.ow-picker-foot,.ow-intake-heading,.ow-next,.ow-car-cell,.ow-selected-car,.ow-options [role=option],#owVehicle{display:flex;align-items:center;gap:var(--ow-gap)}
@@ -46,3 +45,13 @@
 @media(max-width:1170px){.ow-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.ow-picker-bar h2{width:100%}.ow-find{flex:1}}
 @media(max-width:660px){.ow-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#desk .ow-tile{padding:11px}.ow-find kbd{display:none}#desk .ow-find input{font-size:16px}.ow-find{flex:auto}#desk #owBrandFilter{width:100%}.ow-next{flex-wrap:wrap}.ow-next>i{display:none}#desk .ow-next button{margin-left:0}.ow-modes{flex-wrap:wrap}.ow-tile .ow-motor{height:52px}.ow-row-art{display:none}.ow-tile-top{font-size:11px}.ow-picker-bar{gap:8px}}
 @media(prefers-reduced-motion:reduce){#desk .ow-tile,#desk .ow-tile:hover,#desk .ow-tile:focus-visible{transition:none;transform:none}}
+
+/* Actual reference photos only; keep full vehicle visible. */
+.ow-motor img{display:block;width:100%;height:auto;max-height:76px;object-fit:contain;border-radius:7px}
+.ow-motor[hidden]{display:none!important}
+#desk .ow-tile .ow-motor{position:relative;display:grid;align-items:end;width:100%;max-width:none;height:auto;min-height:0;margin:7px 0;gap:4px}
+#desk .ow-tile .ow-motor img{aspect-ratio:4/3;height:auto;max-height:none;object-fit:contain;background:var(--ow-page)}
+.ow-photo-caption,#desk .ow-tile .ow-motor-unavailable{font-size:12px;line-height:1.3;color:var(--ow-muted);overflow-wrap:anywhere}
+#desk .ow-tile .ow-motor-unavailable{align-items:center;min-height:62px;border-block:1px solid var(--ow-line)}
+.ow-photo-credit{margin-right:auto;color:var(--ow-muted);font-size:14px;text-underline-offset:3px}
+.ow-picker-foot{flex-wrap:wrap}

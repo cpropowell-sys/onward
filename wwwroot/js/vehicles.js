@@ -1,13 +1,39 @@
 // Onward's vehicle components. Use fixed SVG geometry and text nodes for all record data.
 const OnwardUI = (() => {
-    const profiles = {
-        truck:['M7 40V22H57L65 7H99L119 23L147 26Q154 27 154 34V42H7Z','M62 21L69 10H82V21ZM86 10H98L113 21H86Z','M12 25H55M57 21V39M84 22V39M113 22V33'],
-        suv:['M6 40V24L13 10Q16 7 23 7H94Q100 7 104 11L122 23L148 27Q154 29 154 35V42H6Z','M14 22L20 11H44V22ZM48 11H75V22H48ZM79 11H95L114 22H79Z','M47 23V36M77 23V39M114 23V32M16 6H91'],
-        hatch:['M11 41V26L23 11Q25 9 35 9H88Q96 9 103 14L120 25L143 29Q149 30 149 40L141 43H19Z','M22 24L32 13H66V24ZM70 13H91Q96 13 114 24H70Z','M40 26V32M68 25V40M111 25V32'],
-        van:['M7 41V14Q7 6 16 6H102Q108 6 112 12L127 25L148 29Q154 31 154 42Z','M14 11H45V24H14ZM49 11H79V24H49ZM83 11H104L120 24H83Z','M47 25V37M81 25V39M114 25V32'],
-        sport:['M5 42L9 30L42 24L64 16Q78 12 96 15L121 27L149 31L156 40L145 43H16Z','M48 25L68 18Q81 15 95 18L112 26Z','M57 27L62 39H101L110 27'],
-        sedan:['M5 41L7 28L29 25L51 14Q55 12 65 12H91Q99 12 105 16L122 26L147 29Q155 30 155 41L143 43H14Z','M37 25L56 16H73V25ZM77 16H93Q99 16 115 25H77Z','M44 26L51 39M75 25V40M111 26V35']
-    };
+    const photoCatalog = [
+        {"make":"toyota","model":"camry","year":2025,"trim":"SE","file":"toyota-camry-2025.webp"},
+        {"make":"chevrolet","model":"colorado","year":2024,"trim":"ZR2 Bison","file":"chevrolet-colorado-2024.webp"},
+        {"make":"chevrolet","model":"silverado1500","year":2024,"trim":"LT Trail Boss","file":"chevrolet-silverado-1500-2024.webp"},
+        {"make":"ford","model":"bronco","year":2023,"trim":"Base","file":"ford-bronco-2023.webp"},
+        {"make":"ford","model":"f150","year":2025,"trim":"XLT","file":"ford-f-150-2025.webp"},
+        {"make":"ford","model":"f150","year":2024,"trim":"Tremor","file":"ford-f-150-2024.webp"},
+        {"make":"ford","model":"mustang","year":2025,"trim":"GT","file":"ford-mustang-2025.webp"},
+        {"make":"ford","model":"ranger","year":2026,"trim":"XLT","file":"ford-ranger-2026.webp"},
+        {"make":"gmc","model":"sierra1500","year":2024,"trim":"Elevation Crew Cab","file":"gmc-sierra-1500-2024.webp"},
+        {"make":"honda","model":"accord","year":2023,"trim":"1.5T LX","file":"honda-accord-2023.webp"},
+        {"make":"honda","model":"civic","year":2023,"trim":"Sport Sedan","file":"honda-civic-2023.webp"},
+        {"make":"honda","model":"crv","year":2023,"trim":"EX AWD","file":"honda-cr-v-2023.webp"},
+        {"make":"honda","model":"pilot","year":2024,"trim":"EX-L","file":"honda-pilot-2024.webp"},
+        {"make":"hyundai","model":"tucson","year":2025,"trim":"Plug-In Hybrid SEL","file":"hyundai-tucson-2025.webp"},
+        {"make":"jeep","model":"wrangler","year":2026,"trim":"Unlimited America 250 Edition","file":"jeep-wrangler-2026.webp"},
+        {"make":"kia","model":"sportage","year":2025,"trim":"EX","file":"kia-sportage-2025.webp"},
+        {"make":"lexus","model":"rx","year":2024,"trim":"500h F Sport Performance","file":"lexus-rx-2024.webp"},
+        {"make":"mazda","model":"cx5","year":2025,"trim":"AWD Turbo","file":"mazda-cx-5-2025.webp"},
+        {"make":"mazda","model":"cx50","year":2024,"trim":"Premium 4WD","file":"mazda-cx-50-2024.webp"},
+        {"make":"nissan","model":"altima","year":2024,"trim":"SR","file":"nissan-altima-2024.webp"},
+        {"make":"nissan","model":"frontier","year":2025,"trim":"Pro-4X","file":"nissan-frontier-2025.webp"},
+        {"make":"nissan","model":"rogue","year":2024,"trim":"SV Moonroof","file":"nissan-rogue-2024.webp"},
+        {"make":"ram","model":"1500","year":2026,"trim":"Laramie America 250 Edition","file":"ram-1500-2026.webp"},
+        {"make":"subaru","model":"forester","year":2025,"trim":"Sport","file":"subaru-forester-2025.webp"},
+        {"make":"subaru","model":"outback","year":2026,"trim":"Wilderness","file":"subaru-outback-2026.webp"},
+        {"make":"tesla","model":"modely","year":2026,"trim":"Long Range","file":"tesla-model-y-2026.webp"},
+        {"make":"toyota","model":"camry","year":2025,"trim":"SE","file":"toyota-camry-2025.webp"},
+        {"make":"toyota","model":"corolla","year":2024,"trim":"LE","file":"toyota-corolla-2024.webp"},
+        {"make":"toyota","model":"highlander","year":2024,"trim":"LE AWD","file":"toyota-highlander-2024.webp"},
+        {"make":"toyota","model":"rav4","year":2024,"trim":"Hybrid Woodland Edition","file":"toyota-rav4-2024.webp"},
+        {"make":"toyota","model":"tacoma","year":2024,"trim":"TRD Off-Road","file":"toyota-tacoma-2024.webp"},
+        {"make":"toyota","model":"tundra","year":2023,"trim":"TRD Sport","file":"toyota-tundra-2023.webp"}
+    ];
     function kind(model) {
         const k=onwardKey(model);
         if (/^(f[12345]50|silverado|sierra|tacoma|tundra|1500|2500|3500|ram|ranger|frontier|titan|colorado|canyon|gladiator|maverick|ridgeline|cybertruck)/.test(k)) return 'truck';
@@ -25,41 +51,65 @@ const OnwardUI = (() => {
         badge.textContent=codes[onwardKey(make)] || make.slice(0,3).toUpperCase();
         return badge;
     }
-    function car(make,model) {
-        const type=kind(model), [body,glass,seams]=profiles[type];
-        const paints=['#97b9ac','#db9569','#b3bdca','#779fb2','#d6b26c','#97a6bf'];
-        const paint=paints[Array.from(onwardKey(make+model)).reduce((a,c)=>a+c.charCodeAt(0),0)%paints.length];
+    function photoFor(make,model,year='',trim='') {
+        const makeKey=onwardKey(make), modelKey=onwardKey(model);
+        if (!makeKey || !modelKey) return null;
+        const modelAliases={lexusrx350:'rx',lexusrx450h:'rx',lexusrx500h:'rx',jeepwranglerunlimited:'wrangler'};
+        const target=modelAliases[makeKey+modelKey] || modelKey;
+        const list=photoCatalog.filter(p=>p.make===makeKey && p.model===target && (!year || /^\d{4}$/.test(String(year)) && p.year===Number(year)));
+        return list.find(p=>trim && onwardKey(p.trim)===onwardKey(trim)) || list[0] || null;
+    }
+    function car(make,model,year='',trim='',tile=false) {
         const node=document.createElement('span');
         node.className='ow-motor';
-        node.setAttribute('aria-hidden','true');
-        node.innerHTML=`<svg viewBox="0 0 160 58" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <ellipse cx="80" cy="50" rx="74" ry="3" fill="#12362a" opacity=".14"/>
-          <g stroke="#203837" stroke-width="1.4" stroke-linejoin="round">
-            <path d="${body}" fill="${paint}"/>
-            <path d="${glass}" fill="#254445"/>
-            <path d="${seams}" opacity=".6"/>
-            <path d="M49 36H109" stroke="#fff" opacity=".58"/><path d="M53 42H107" stroke-width="3"/>
-            <path d="M89 28h6m-33 0h6" stroke-linecap="round"/>
-            <path d="M10 31h8v4h-8" fill="#be5e4e"/><path d="M140 31h10v4h-8Z" fill="#fffad9"/>
-          </g>
-          ${[32,126].map(x=>`<g transform="translate(${x} 41)"><circle r="11" fill="#162927"/><circle r="7" fill="#dbe2db"/><circle r="4.5" stroke="#536860" stroke-dasharray="2 2" stroke-width="3"/><circle r="2" fill="#162927"/></g>`).join('')}
-        </svg>`;
+        const photo=photoFor(make,model,year,trim);
+        if (!photo) {
+            node.className+=' ow-motor-unavailable';
+            if(tile)node.textContent='No reference photo';
+            else node.hidden=true;
+            return node;
+        }
+        const photoLabel=photo.year+' '+photo.trim;
+        const img=document.createElement('img');
+        img.src='/vehicle-photos/'+photo.file;
+        img.alt='';
+        img.loading='lazy';
+        img.decoding='async';
+        img.width=640;
+        img.height=480;
+        node.title='Reference photo: '+photo.year+' '+make+' '+model+' '+photo.trim;
+        img.onerror=()=>{
+            img.remove();
+            if(tile) {node.replaceChildren();node.textContent='Photo unavailable';node.className+=' ow-motor-unavailable';}
+            else node.hidden=true;
+        };
+        node.append(img);
+        if(tile){
+            const caption=document.createElement('span');
+            caption.className='ow-photo-caption';
+            caption.textContent=photoLabel+' shown';
+            node.append(caption);
+        }else node.setAttribute('aria-hidden','true');
         return node;
     }
     function decorate(root) {
-        root.querySelectorAll('[data-ow-model]').forEach(el=>el.replaceChildren(car(el.dataset.owMake,el.dataset.owModel)));
+        root.querySelectorAll('[data-ow-model]').forEach(el=>{
+            // Unknown saved-vehicle years must not inherit the most recent image.
+            const year=el.dataset.owYear||'unknown';
+            el.replaceChildren(car(el.dataset.owMake,el.dataset.owModel,year,el.dataset.owTrim));
+        });
     }
-    function preview(el, make, model) {
+    function preview(el, make, model, year, trim) {
         el.replaceChildren();
         if (make) el.append(makeBadge(make));
-        if (model) el.append(car(make,model));
+        if (model && year) el.append(car(make,model,year,trim));
     }
     function intake(modal,year,make,model) {
         const trim=modal.querySelector('#inputTrim');
         const art=modal.querySelector('#owIntakeArt'),title=modal.querySelector('#owIntakeTitle');
         if(!art || !title)return;
         function display(){
-            preview(art,make.value,model.value);
+            preview(art,make.value,model.value,year.value,trim?.value);
             title.textContent=[year.value,make.value,model.value,trim?.value].filter(Boolean).join(' ') || 'Vehicle details';
         }
         for(const el of [year,make,model,trim].filter(Boolean))el.addEventListener('input',display);
@@ -106,7 +156,7 @@ const OnwardUI = (() => {
         };
         desk.querySelectorAll('.desk-job').forEach(row=>{
             const d=row.dataset;
-            row.querySelector('.ow-row-art').replaceChildren(car(d.make,d.model));
+            row.querySelector('.ow-row-art').replaceChildren(car(d.make,d.model,d.year||'unknown',d.trim));
             if(saved.has(d.vehicle))return;
             const record={make:d.make,model:d.model,trim:d.trim,year:d.year,plate:[...new Set([d.plate,d.ref].filter(Boolean))].join(" · "),id:d.vehicle,unplanned:d.priority==="3",
                 key:onwardKey([d.year,d.make,d.model,d.trim,d.plate,d.ref].join(' '))};
@@ -142,7 +192,7 @@ const OnwardUI = (() => {
                 const icon=document.createElement('i');
                 icon.className='bi '+(isSaved?'bi-arrow-up-right':'bi-plus-lg');
                 top.append(icon);
-                button.append(top,car(item.make,item.model),name,detail);
+                button.append(top,car(item.make,item.model,(isSaved ? item.year || 'unknown' : year),item.trim,true),name,detail);
                 button.onclick=()=>{
                     if (!isSaved) return showAddVehicleModal({make:item.make,model:item.model,year});
                     if (item.unplanned) return location.assign('/Vehicle/Index?vehicleId='+Number(item.id)+'&tab=reminder&action=new-reminder');
@@ -176,5 +226,5 @@ const OnwardUI = (() => {
         const input=document.getElementById('owFindCar');
         if(input?.getClientRects().length){e.preventDefault();input.focus();input.select();}
     });
-    return {trimChoices,picker,makeBadge,car,intake,kind,matchCars,preview};
+    return {trimChoices,picker,makeBadge,car,intake,kind,matchCars,preview,photoFor};
 })();

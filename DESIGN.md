@@ -24,7 +24,7 @@ Use one filled primary action per decision, with quieter alternatives. Use visib
 
 ## Vehicles
 
-Use OnwardUI in wwwroot/js/vehicles.js and its companion vehicles.css. Call makeBadge(make) for a make, car(make, model) for the body silhouette and preview(element, make, model) for both. For static views add data-ow-make and data-ow-model. Reuse the common model index from onward.js. Add new body shapes to profiles and kind in one place. Silhouettes are illustrative. The label, plate and vehicle ID identify a car.
+Use OnwardUI in wwwroot/js/vehicles.js and its companion vehicles.css. Model cards use licensed real reference photos, with the pictured year and trim stated. A specified year only matches a photo of that model year. The pictured trim may differ from the saved trim, so the photo is not the customer's exact vehicle. For missing photos, keep the text and omit the illustration. Record every photo’s source, photographer, license and edits in wwwroot/vehicle-photos/credits.html. The label, plate and vehicle ID identify a car.
 
 Keep the intake sequence year, make, model, trim, then plate. Show saved trims in vehicle labels. Allow an unknown trim and treat suggestions as examples only.
 

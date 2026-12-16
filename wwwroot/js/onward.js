@@ -282,7 +282,7 @@ function onwardCombo(input, options) {
             item.setAttribute('role','option');
             item.textContent=text;
             if(input.id==='inputMake') item.prepend(OnwardUI.makeBadge(text));
-            if(input.id==='inputModel') item.prepend(OnwardUI.car(input.closest('.ow-intake').querySelector('#inputMake').value,text));
+            if(input.id==='inputModel') item.prepend(OnwardUI.car(input.closest('.ow-intake').querySelector('#inputMake').value,text,input.closest('.ow-intake').querySelector('#inputYear').value||'unknown'));
             item.onmousedown=e=>e.preventDefault();
             item.onclick=()=>select(text);
             list.append(item);
