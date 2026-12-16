@@ -4,6 +4,18 @@
     ViewData["Title"] = "Automation planner";
     var unavailable = (bool?)ViewData["StorageUnavailable"] == true;
     var notice = TempData["PilotNotice"] as string;
+    static string Explain(string scenario) => scenario switch
+    {
+        "due" => "The service is due and the advisor approved the draft. This fictional example stops before delivery.",
+        "not-due" => "Wait until the next service date or mileage milestone before following up.",
+        "quiet" => "Wait until the driver’s local quiet hours end. Check consent and service status again then.",
+        "booked" => "The driver already has an appointment. No booking reminder is needed.",
+        "completed" => "The work is done. Start the next interval from the completed service.",
+        "opted-out" => "The driver asked to stop texts. Keep SMS off unless they opt back in.",
+        "no-consent" => "A phone number alone isn’t permission to text. Record the driver’s consent first.",
+        "unapproved" => "An advisor needs to review and approve the wording first.",
+        _ => "Check this sample before continuing."
+    };
 }
 <link rel="stylesheet" href="~/css/onward-pilot.css" asp-append-version="true" />
 <main class="ow-pilot">
@@ -19,7 +31,10 @@
                 <input type="hidden" name="id" value="@Guid.NewGuid()" />
                 <label for="ow-scenario">Sample scenario</label>
                 <select class="form-select" id="ow-scenario" name="scenario">
-                    @foreach(var scenario in OnwardPilotPlanner.Scenarios) { <option value="@scenario.Key">@scenario.Value</option> }
+                    @foreach(var scenario in OnwardPilotPlanner.Scenarios)
+                    {
+                        <option value="@scenario.Key" data-decision="@OnwardPilotPlanner.Decide(scenario.Key)" data-explanation="@Explain(scenario.Key)">@scenario.Value</option>
+                    }
                 </select>
                 <label for="ow-delay">Run the simulation</label>
                 <select class="form-select" id="ow-delay" name="minutes">
@@ -29,9 +44,16 @@
             </form>
         </section>
         <section aria-labelledby="ow-preview-title">
-            <h2 id="ow-preview-title">Sample driver text</h2>
-            <p class="ow-sample">Hi Maya, it’s Daniel at Valley Auto. Your Civic is due for an oil change. Fresh oil helps protect moving engine parts. Want me to help find a time this week?</p>
-            <p>This preview uses a fictional shop and driver. For an actual reminder draft and an optional video link, open <strong>Service Desk → Review</strong>. The sample below evaluates preset outcomes, not live records or contact permissions.</p>
+            <h2 id="ow-preview-title">Expected outcome</h2>
+            <div aria-live="polite" aria-atomic="true">
+                <strong id="ow-pilot-decision"></strong>
+                <p id="ow-pilot-explanation">Run a sample to see the decision in simulation history.</p>
+                <div id="ow-pilot-draft" hidden>
+                    <strong>Sample driver text</strong>
+                    <p class="ow-sample">Hi Maya, it’s Daniel at Valley Auto. Your Civic is due for an oil change. Fresh oil helps protect moving engine parts. Want me to help find a time this week?</p>
+                </div>
+            </div>
+            <small>These are preset examples, not live consent checks. To review a real draft or add a video link, open <strong>Service Desk → Review</strong>.</small>
         </section>
     </div>
     <section class="ow-pilot-history" aria-labelledby="ow-history-title">
@@ -60,3 +82,18 @@
         }
     </section>
 </main>
+<script>
+    (() => {
+        const scenario = document.getElementById('ow-scenario');
+        function preview() {
+            const option = scenario.selectedOptions[0];
+            if (!option) return;
+            document.getElementById('ow-pilot-decision').textContent = option.dataset.decision;
+            document.getElementById('ow-pilot-explanation').textContent = option.dataset.explanation;
+            document.getElementById('ow-pilot-draft').hidden = option.value !== 'due';
+        }
+        scenario.addEventListener('change', preview);
+        window.addEventListener('pageshow', preview);
+        preview();
+    })();
+</script>

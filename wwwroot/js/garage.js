@@ -59,6 +59,9 @@ function GetVehicleId() {
 function bindTabEvent() {
     $('button[data-bs-toggle="tab"]').on('show.bs.tab', function (e) {
         switch (e.target.id) {
+            case "vehicles-tab":
+                loadOnwardVehicleDirectory();
+                break;
             case "library-tab":
                 onwardLibrary();
                 break;

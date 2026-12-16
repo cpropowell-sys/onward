@@ -1,4 +1,4 @@
-﻿$.expr.pseudos.containsNC = $.expr.createPseudo(function (arg) {
+$.expr.pseudos.containsNC = $.expr.createPseudo(function (arg) {
     return function (elem) {
         return $(elem).text().toUpperCase().indexOf(arg.toUpperCase()) >= 0;
     };
@@ -245,6 +245,7 @@ function saveVehicle(isEdit, planNext = false) {
                 hideAddVehicleModal();
                 if(document.getElementById('library-tab-pane')?.classList.contains('active') && typeof onwardLibrary==='function')
                     onwardLibrary(/^\d+$/.test(template || '') ? Number(template) : null,data.vehicleId);
+                else if (document.getElementById('vehicles-tab-pane')?.classList.contains('active')) loadOnwardVehicleDirectory(true);
                 else loadGarage();
             }
             else {

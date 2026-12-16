@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="~/css/desk.css" asp-append-version="true" />
     <script src="~/js/onward-followups.js" asp-append-version="true"></script>
     <script src="~/js/desk.js" asp-append-version="true"></script>
+    <script src="~/js/onward-vehicle-directory.js" asp-append-version="true"></script>
     <script src="~/js/garage.js" asp-append-version="true"></script>
     <script src="~/js/settings.js" asp-append-version="true"></script>
     <script src="~/js/supplyrecord.js" asp-append-version="true"></script>
@@ -24,6 +25,7 @@
         <a href="/Home" class="ow-brand"><img src="/defaults/onward-mark.svg" width="34" height="34" alt="">Onward</a>
         <ul class="nav" id="homeTab" role="tablist">
             <li class="nav-item" role="presentation"><button class="nav-link" id="garage-tab" data-bs-toggle="tab" data-bs-target="#garage-tab-pane" type="button" role="tab"><i class="bi bi-inboxes"></i><span>Service desk</span></button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link" id="vehicles-tab" data-bs-toggle="tab" data-bs-target="#vehicles-tab-pane" type="button" role="tab" aria-controls="vehicles-tab-pane"><i class="bi bi-car-front" aria-hidden="true"></i><span>Vehicles</span></button></li>
             @if (userConfig.ShowCalendar) { <li class="nav-item" role="presentation"><button class="nav-link" id="calendar-tab" data-bs-toggle="tab" data-bs-target="#calendar-tab-pane" type="button" role="tab"><i class="bi bi-calendar-week"></i><span>Calendar</span></button></li> }
             <li class="nav-item" role="presentation"><button class="nav-link" id="library-tab" data-bs-toggle="tab" data-bs-target="#library-tab-pane" type="button" role="tab"><i class="bi bi-layers"></i><span>Templates</span></button></li>
             @if (config.GetServerEnableShopSupplies()) { <li class="nav-item" role="presentation"><button class="nav-link" id="supply-tab" data-bs-toggle="tab" data-bs-target="#supply-tab-pane" type="button" role="tab"><i class="bi bi-box-seam"></i><span>Supplies</span></button></li> }
@@ -68,6 +70,24 @@
 <div class="ow-work">
     <div class="tab-content" id="owPanels">
         <div class="tab-pane" id="garage-tab-pane" role="tabpanel"></div>
+        <div class="tab-pane" id="vehicles-tab-pane" role="tabpanel" aria-labelledby="vehicles-tab">
+            <header class="ow-heading"><h1>Vehicles</h1><p>Open a shop vehicle or choose a make and model to add one.</p></header>
+            <section class="ow-vehicle-directory" aria-label="Vehicle directory">
+                <div class="ow-directory-filters">
+                    <label for="owDirectoryQuery">Find a vehicle<input type="search" id="owDirectoryQuery" class="form-control" placeholder="Plate, year, make or model" autocomplete="off"></label>
+                    <label for="owDirectoryMake">Make<select id="owDirectoryMake" class="form-select"><option value="">All makes</option></select></label>
+                    <button type="button" class="btn btn-outline-secondary" id="owDirectoryManual">Enter vehicle manually</button>
+                </div>
+                <div class="ow-directory-modes" role="group" aria-label="Vehicle source">
+                    <button type="button" data-directory-mode="saved" aria-pressed="true">Shop vehicles</button>
+                    <button type="button" data-directory-mode="catalog" aria-pressed="false">Add by model</button>
+                </div>
+                <p id="owDirectoryStatus" role="status"></p>
+                <div id="owDirectoryResults" class="ow-directory-grid"></div>
+                <button type="button" class="btn btn-outline-secondary" id="owDirectoryMore" hidden>Show more vehicles</button>
+                <button type="button" class="btn btn-outline-secondary" id="owDirectoryRetry" hidden>Try again</button>
+            </section>
+        </div>
         <div class="tab-pane" id="calendar-tab-pane" role="tabpanel"></div>
         <div class="tab-pane" id="library-tab-pane" role="tabpanel">
             <header class="ow-heading"><h1>Service templates</h1><p>Choose the work, then set the timing for the vehicle.</p></header>

@@ -73,3 +73,22 @@
 @media(max-width:660px){#desk .ow-tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}.ow-make-filter{flex:1;min-width:0}.ow-find{width:100%}.ow-tile-identity{font-size:13px}}
 
 #desk .ow-tile .ow-photo-caption{min-block-size:2.6em}
+/* The directory is a quieter list, separate from the reminder queue. */
+.ow-vehicle-directory{border:1px solid var(--ow-line);border-radius:var(--ow-panel);background:var(--ow-paper);padding:clamp(14px,2.4vw,24px)}
+.ow-directory-filters,.ow-directory-modes{display:flex;align-items:end;flex-wrap:wrap;gap:10px 12px}
+.ow-directory-filters label{flex:1 1 180px;font-size:14px;font-weight:600}
+.ow-directory-filters :is(input,select){margin-top:5px}
+.ow-directory-filters :is(input,select,button),.ow-directory-modes button{min-height:44px}
+.ow-directory-modes{margin:16px 0 8px}
+.ow-directory-modes button{font:600 14px var(--ow-font);border:1px solid transparent;border-radius:8px;padding:7px 12px;color:var(--ow-muted);background:none}
+.ow-directory-modes button:hover,.ow-directory-card:hover{color:var(--ow-ink);background:var(--ow-tint)}
+.ow-directory-modes button[aria-pressed=true]{background:var(--ow-page);color:var(--ow-ink);border-color:var(--ow-line)}
+#owDirectoryStatus{color:var(--ow-muted);margin:8px 0 14px}
+.ow-directory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:8px}
+.ow-directory-card{display:flex;align-items:center;gap:10px;min-height:62px;background:var(--ow-paper);color:var(--ow-ink);border:1px solid var(--ow-line);border-radius:8px;text-decoration:none;padding:9px 12px;text-align:left;overflow-wrap:anywhere}
+.ow-directory-card strong,.ow-directory-card span span{display:block}
+.ow-directory-card span span{color:var(--ow-muted);font-size:13px}
+.ow-vehicle-directory [hidden]{display:none!important}
+.ow-vehicle-directory :focus-visible{outline:2px solid var(--ow-focus);outline-offset:2px}
+#owDirectoryMore,#owDirectoryRetry{margin-top:12px;min-height:44px}
+.ow-directory-card .ow-motor{width:58px}.ow-directory-card .ow-motor img{max-height:44px}

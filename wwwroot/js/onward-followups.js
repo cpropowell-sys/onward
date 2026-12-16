@@ -4,6 +4,12 @@ function onwardFollowDay(offset=0, now=new Date()) {
     const d=new Date(now); d.setDate(d.getDate()+offset);
     return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
+function onwardSnoozeDay(date, now=new Date()) {
+    if(date<=onwardFollowDay(0,now))return onwardFollowDay(7,now);
+    // A future callback moves forward from its planned local date, not from today.
+    const [year,month,day]=date.split('-').map(Number);
+    return onwardFollowDay(7,new Date(year,month-1,day,12));
+}
 function onwardFollowMode(entry, today) {
     if(entry.state==='booked'||entry.state==='closed')return 'closed';
     return entry.date>today?'later':'today';
@@ -53,7 +59,10 @@ function initOnwardFollowups(desk, rows) {
             const apply=(patch,message)=>{put(id,{...entry,...patch},message);mode.focus()};
             if(entry.state==='open') {
                 actions.append(action('Prep text',()=>onwardReview(row.dataset)),
-                    action('Snooze 7 days',()=>apply({date:onwardFollowDay(7)},'Snoozed for seven days.')),
+                    action('Snooze 7 days',()=>{
+                        const nextDate=onwardSnoozeDay(entry.date);
+                        apply({date:nextDate},'Snoozed until '+nextDate+'.');
+                    }),
                     action('Mark booked',()=>apply({state:'booked'},'Marked booked here. No appointment was created.')),
                     action('Close',()=>apply({state:'closed'},'Callback closed.')));
             } else actions.append(action('Reopen',()=>apply({state:'open',date:today},'Callback reopened for today.')));
