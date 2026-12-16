@@ -1,6 +1,7 @@
 function initOnwardDesk() {
     const desk = document.getElementById('desk');
     if (!desk) return;
+    OnwardUI.picker(desk);
     const gallery = document.getElementById('garageContainer');
     const view = desk.querySelector('#deskView');
     if (view) view.onclick = () => {

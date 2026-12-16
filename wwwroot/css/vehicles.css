@@ -1,0 +1,48 @@
+/* Onward vehicle library. Shared theme tokens live in onward.css. */
+.ow-motor{display:inline-flex;align-items:center;width:72px;flex:none;vertical-align:middle}
+.ow-motor svg{display:block;width:100%;height:auto}
+.ow-marque{display:inline-flex;align-items:center;justify-content:center;flex:none;font:720 10px/1 var(--ow-font);letter-spacing:-.03em;border-radius:7px;color:var(--ow-accent);background:var(--ow-tint);min-width:29px;height:24px;padding:0 4px}
+#desk .ow-picker{margin:0 0 26px}
+.ow-picker-bar,.ow-modes,.ow-picker-foot,.ow-intake-heading,.ow-next,.ow-car-cell,.ow-selected-car,.ow-options [role=option],#owVehicle{display:flex;align-items:center;gap:var(--ow-gap)}
+.ow-picker-bar{flex-wrap:wrap}
+#desk .ow-picker-bar h2{margin-right:auto}
+.ow-find{display:flex;align-items:center;gap:9px;width:min(360px,100%);padding:0 13px;min-height:var(--ow-field);border:1px solid var(--ow-line);border-radius:var(--ow-radius);background:var(--ow-paper);color:var(--ow-muted)}
+.ow-find:focus-within{outline:2px solid var(--ow-focus);outline-offset:1px}
+#desk .ow-find input{background:none;outline:none;min-width:0;flex:1;color:var(--ow-ink);border:0;font-size:15px}
+.ow-find kbd{padding:2px 7px;border-radius:5px;background:var(--ow-page);border:1px solid var(--ow-line);color:var(--ow-muted)}
+#desk #owBrandFilter{width:160px;min-height:var(--ow-field)}
+.ow-modes{margin:16px 0 12px;gap:6px}
+#desk .ow-modes button,#desk .ow-picker-foot button{background:none;border:0;padding:8px 10px;min-height:36px;font-size:13px;color:var(--ow-muted)}
+#desk .ow-modes button[aria-pressed=true],#desk .ow-modes button:hover,#desk .ow-picker-foot button:hover{color:var(--ow-accent);background:var(--ow-tint)}
+#desk .ow-modes button:only-of-type{padding-left:0;background:transparent}
+#owFound{margin-left:auto;color:var(--ow-muted);font-size:13px}
+.ow-tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--ow-gap)}
+#desk .ow-tile{display:flex;flex-direction:column;gap:3px;min-width:0;align-items:stretch;text-align:left;padding:14px;background:var(--ow-paper);border:1px solid var(--ow-line);border-radius:var(--ow-panel);color:var(--ow-ink);transition:transform var(--ow-motion),box-shadow var(--ow-motion),border-color var(--ow-motion)}
+#desk .ow-tile:hover,#desk .ow-tile:focus-visible{box-shadow:0 6px 20px #14382910;border-color:var(--ow-focus);transform:translateY(-2px)}
+#desk .ow-tile:active{transform:scale(.985)}
+.ow-tile-top,.ow-tile-sub{font-size:12px;font-weight:540;color:var(--ow-muted);overflow-wrap:anywhere}
+.ow-tile-top{display:flex;align-items:center;gap:6px}
+.ow-tile-top i{margin-left:auto;color:var(--ow-accent)}
+.ow-tile .ow-motor{width:100%;max-width:164px;height:64px;align-self:center;margin:auto 0 4px}
+.ow-tile strong{font-size:16px;line-height:1.25;font-weight:660;letter-spacing:-.03em;overflow-wrap:anywhere}
+.ow-tile-sub{font-variant-numeric:tabular-nums}
+.ow-picker-foot{justify-content:flex-end;margin-top:6px}
+#desk .ow-picker-foot #owMoreCars{margin-right:auto;color:var(--ow-accent)}
+.ow-no-model{grid-column:1/-1}
+#desk .ow-next{padding:20px;border:1px solid var(--ow-line);border-radius:var(--ow-panel);background:var(--ow-paper)}
+.ow-next>i{color:var(--ow-accent);font-size:24px}
+#desk .ow-next button{margin-left:auto;flex:none}
+.ow-car-cell{gap:8px}
+.ow-car-cell .ow-motor,.ow-photo-mark .ow-motor{width:52px}
+.ow-car-mark .ow-motor{width:66px;height:48px}
+.ow-photo-mark{float:right}
+.ow-options [role=option] .ow-motor{width:60px}
+.ow-intake-heading{min-height:44px;overflow-wrap:anywhere}
+#owIntakeArt,.ow-selected-car{display:flex;align-items:center;gap:7px}
+#owIntakeArt:empty,.ow-selected-car:empty{display:none}
+.ow-selected-car{margin:8px 0}
+#owVehicle{overflow-wrap:anywhere}
+@media(max-width:1360px){.ow-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.ow-car-cell .ow-motor{width:40px}}
+@media(max-width:1170px){.ow-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.ow-picker-bar h2{width:100%}.ow-find{flex:1}}
+@media(max-width:660px){.ow-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#desk .ow-tile{padding:11px}.ow-find kbd{display:none}#desk .ow-find input{font-size:16px}.ow-find{flex:auto}#desk #owBrandFilter{width:100%}.ow-next{flex-wrap:wrap}.ow-next>i{display:none}#desk .ow-next button{margin-left:0}.ow-modes{flex-wrap:wrap}.ow-tile .ow-motor{height:52px}.ow-row-art{display:none}.ow-tile-top{font-size:11px}.ow-picker-bar{gap:8px}}
+@media(prefers-reduced-motion:reduce){#desk .ow-tile,#desk .ow-tile:hover,#desk .ow-tile:focus-visible{transition:none;transform:none}}

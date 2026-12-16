@@ -155,6 +155,8 @@ namespace CarCareTracker.Controllers
                 {
                     _eventLogic.PublishEvent(GetUserID(), WebHookPayload.Generic($"Updated Vehicle {vehicleInput.Year} {vehicleInput.Make} {vehicleInput.Model}({StaticHelper.GetVehicleIdentifier(vehicleInput)})", "vehicle.update", User.Identity?.Name ?? string.Empty, vehicleInput.Id.ToString()));
                 }
+                if (isNewAddition && result)
+                    return Json(new { success = true, message = string.Empty, vehicleId = vehicleInput.Id });
                 return Json(OperationResponse.Conditional(result, string.Empty, StaticHelper.GenericErrorMessage));
             }
             catch (Exception ex)

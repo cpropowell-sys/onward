@@ -29,21 +29,34 @@
         </div>
     </header>
     <div id="deskQueue">
+    <section class="ow-picker" aria-labelledby="owPickerTitle">
+        <div class="ow-picker-bar">
+            <h2 id="owPickerTitle">Find a vehicle</h2>
+            <label class="ow-find"><i class="bi bi-search" aria-hidden="true"></i>
+                <input type="search" id="owFindCar" aria-label="Search vehicles and models" placeholder="Plate, year, make or model" autocomplete="off">
+                <kbd>/</kbd>
+            </label>
+            <select id="owBrandFilter" class="form-select" aria-label="Filter by make"><option value="">All makes</option></select>
+        </div>
+        <div class="ow-modes">
+            @if (active.Count > 0) {
+                <button type="button" data-mode="saved" aria-pressed="true">Shop vehicles <span>@active.Count</span></button>
+            }
+            <button type="button" data-mode="catalog" aria-pressed="@(active.Count == 0 ? "true" : "false")">Add by model</button>
+            <span role="status" id="owFound"></span>
+        </div>
+        <div class="ow-tiles" id="owTiles"></div>
+        <div class="ow-picker-foot">
+            <button type="button" id="owMoreCars" hidden>Show more</button>
+            <button type="button" id="owManual">Enter vehicle manually <i class="bi bi-arrow-right"></i></button>
+        </div>
+    </section>
     @if (active.Count == 0) {
-        <div class="desk-welcome">
-            <div>
-                <h2>Plan the next visit</h2>
-                <p>Give drivers a date, a place to go and a reason to come back before something breaks.</p>
-                <button type="button" onclick="document.getElementById('library-tab').click()">Explore templates <i class="bi bi-arrow-right"></i></button>
-            </div>
-            <img src="/defaults/desk-truck.svg" alt="" width="420" height="220">
-        </div>
-        <h2 class="desk-sub">At the end of a visit</h2>
-        <div class="desk-guide">
-            <div><i class="bi bi-clipboard-check"></i><h3>Log the work</h3><p>Open Service history to record the work you finished and the odometer reading.</p></div>
-            <div><i class="bi bi-bell"></i><h3>Set the next reminder</h3><p>Choose fluids, tires, ignition or battery service. Set a date, a mileage target or both.</p></div>
-            <div><i class="bi bi-chat-left-text"></i><h3>Give the driver a plan</h3><p>Preview and copy a message with the service target, shop address and reason to return.</p></div>
-        </div>
+        <section class="ow-next">
+            <i class="bi bi-bell"></i>
+            <div><h2>Plan the first follow-up</h2><p>Pick a model above, add the year and plate, then set a reminder for fluids, tires, ignition or battery service.</p></div>
+            <button type="button" onclick="document.getElementById('library-tab').click()">View templates</button>
+        </section>
     } else {
         <div class="desk-stats" aria-label="Filter service queue">
             <button data-filter="all" aria-pressed="true">All work<strong>@queue.Count</strong></button>
@@ -73,8 +86,8 @@
                 var whyText = DriverLine("Why:");
                 var whenText = string.Join(" or ", target) + (target.Count == 2 ? ", whichever comes first" : "");
                 var editUrl = r == null ? reminderUrl : reminderUrl + "&id=" + r.Id;
-                <article class="desk-job" data-name="@name" data-work="@(r?.Description)" data-time="@whenText" data-why="@whyText" data-where="@whereText" data-edit="@editUrl" data-priority="@job.Priority" data-vehicle="@v.Id" data-find="@name @id @v.LicensePlate @(string.Join(" ", v.Tags)) @(r?.Description)">
-                    <div><a href="/Vehicle/Index?vehicleId=@v.Id">@name</a><small>@id @(v.LastReportedMileage > 0 ? $" · {v.LastReportedMileage:N0} {unit}" : "")</small></div>
+                <article class="desk-job" data-make="@v.Make" data-model="@v.Model" data-year="@v.Year" data-plate="@v.LicensePlate" data-ref="@id" data-name="@name" data-work="@(r?.Description)" data-time="@whenText" data-why="@whyText" data-where="@whereText" data-edit="@editUrl" data-priority="@job.Priority" data-vehicle="@v.Id" data-find="@name @id @v.LicensePlate @(string.Join(" ", v.Tags)) @(r?.Description)">
+                    <div class="ow-car-cell"><span class="ow-row-art" aria-hidden="true"></span><div><a href="/Vehicle/Index?vehicleId=@v.Id">@name</a><small>@id @(v.LastReportedMileage > 0 ? $" · {v.LastReportedMileage:N0} {unit}" : "")</small></div></div>
                     <div><strong>@(r?.Description ?? "Set up a follow-up")</strong><small>@(target.Count == 0 ? "No target yet" : string.Join(" or ", target))</small></div>
                     <span class="desk-pill pill-@job.Priority">@(labels[job.Priority])</span>
                     <div class="desk-links">

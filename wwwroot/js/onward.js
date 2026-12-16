@@ -60,7 +60,15 @@ async function onwardLibrary() {
     cars.replaceChildren(new Option('Choose a vehicle',''));
     use.disabled = true;
     hint.textContent = 'Loading vehicles…';
-    cars.onchange = () => use.disabled = !cars.value;
+    const selectedArt = document.createElement('div');
+    selectedArt.className = 'ow-selected-car';
+    cars.parentElement.querySelector('.ow-selected-car')?.remove();
+    cars.before(selectedArt);
+    cars.onchange = () => {
+        use.disabled = !cars.value;
+        const record = cars.selectedOptions[0]?.dataset;
+        OnwardUI.preview(selectedArt,record?.make,record?.model);
+    };
     use.onclick = () => {
         if (cars.value) location.assign('/Vehicle/Index?vehicleId='+encodeURIComponent(cars.value)+'&tab=reminder&action=new-reminder&template='+selected);
     };
@@ -70,7 +78,12 @@ async function onwardLibrary() {
         if (!res.ok) throw Error();
         const vehicles = await res.json();
         cars.length = 1;
-        for (const v of vehicles) cars.add(new Option(v.name ?? v.Name,v.id ?? v.Id));
+        for (const v of vehicles) {
+            const option = new Option(v.name ?? v.Name,v.id ?? v.Id);
+            option.dataset.make = v.make ?? v.Make ?? '';
+            option.dataset.model = v.model ?? v.Model ?? '';
+            cars.add(option);
+        }
         hint.textContent = vehicles.length ? 'Confirm the service interval before saving.' : 'Add a vehicle to use this template.';
     } catch { hint.textContent = 'Couldn’t load vehicles. Reopen Templates to retry.'; }
 }
@@ -79,6 +92,7 @@ function onwardReview(d) {
     const where = d.where || onwardLocation(), why = d.why || onwardServices.find(([t])=>t===d.work)?.[1];
     el('owReviewTitle').textContent = d.work;
     el('owVehicle').textContent = d.name;
+    if(d.make) el('owVehicle').prepend(OnwardUI.car(d.make,d.model));
     el('owWhen').textContent = d.time;
     el('owWhere').textContent = where || 'Add your shop location in Settings';
     el('owWhy').textContent = why || 'Add a Why: line to the reminder notes';
@@ -157,6 +171,8 @@ function onwardCombo(input, options) {
             item.id=list.id+'-'+i;
             item.setAttribute('role','option');
             item.textContent=text;
+            if(input.id==='inputMake') item.prepend(OnwardUI.makeBadge(text));
+            if(input.id==='inputModel') item.prepend(OnwardUI.car(input.closest('.ow-intake').querySelector('#inputMake').value,text));
             item.onmousedown=e=>e.preventDefault();
             item.onclick=()=>select(text);
             list.append(item);
@@ -192,6 +208,7 @@ function onwardCombo(input, options) {
 function onwardIntake(modal) {
     const year=modal.querySelector('#inputYear'),make=modal.querySelector('#inputMake'),model=modal.querySelector('#inputModel');
     if(!year || !make || !model || year.closest('.ow-combo'))return;
+    OnwardUI.intake(modal,year,make,model);
     const extra=modal.querySelector('.ow-advanced');
     if (extra && extra.querySelector('input:checked')) extra.open=true;
     const hint=modal.querySelector('#owModelHint');

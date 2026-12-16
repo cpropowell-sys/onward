@@ -37,7 +37,7 @@
                     @if(userConfig.ShowVehicleThumbnail) {
                         <img src="@Model.ImageLocation" class="lubelogger-vehicle-logo @(string.IsNullOrWhiteSpace(Model.SoldDate) ? "" : "sold")" />
                     } else {
-                        <img src="/defaults/onward-mark.svg" alt="Back to service desk" class="lubelogger-logo" />
+                        <span class="ow-car-mark" data-ow-make="@Model.Make" data-ow-model="@Model.Model" aria-label="Back to service desk"></span>
                     }
                 </div>
                 <ul class="nav nav-tabs lubelogger-tab flex-grow-1" id="vehicleTab" role="tablist">

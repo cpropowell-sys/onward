@@ -1,0 +1,37 @@
+# Onward design system
+
+## Start with the job
+
+A service adviser should be able to find a car, choose the work and prepare a driver reminder without returning to the dashboard. Keep the current vehicle visible. Put the next action on the same surface as the decision. Preserve manual entry, permission checks, keyboard access and existing shop data.
+
+## Shared styles
+
+Use the variables in wwwroot/css/onward.css. The light and dark palettes share semantic names.
+
+| Role | Token or component |
+| --- | --- |
+| Canvas, surfaces, dividers | --ow-page, --ow-paper, --ow-line |
+| Text, secondary text | --ow-ink, --ow-muted |
+| Primary action and hover | --ow-action, --ow-action-hover |
+| Selected surface and text | --ow-tint, --ow-accent |
+| Focus outline | --ow-focus |
+| Typography | --ow-font, system sans. Use 14–16 px controls, 20 px section headings and 28–38 px page headings. |
+| Spacing | 4, 8, 12, 16, 24, 32 px. Use --ow-gap for related controls. |
+| Shapes | --ow-radius for fields, --ow-panel for grouped surfaces |
+| Controls and motion | --ow-field minimum touch height, --ow-motion for short transitions |
+
+Use one filled primary action per decision, with quieter alternatives. Use visible focus and text labels beside icons. Respect reduced motion. Give status a written label alongside its color. Keep the desktop rail, compact mobile navigation and consistent form spacing. Never hide the only way to complete a task at small sizes.
+
+## Vehicles
+
+Use OnwardUI in wwwroot/js/vehicles.js and its companion vehicles.css. Call makeBadge(make) for a make, car(make, model) for the body silhouette and preview(element, make, model) for both. For static views add data-ow-make and data-ow-model. Reuse the common model index from onward.js. Add new body shapes to profiles and kind in one place. Silhouettes are illustrative. The label, plate and vehicle ID identify a car.
+
+Show shop vehicles before catalog suggestions when records exist. Keep saved vehicles distinct by ID. Open the correct record directly. Unknown models must remain editable. Search locally before requesting suggestions. Never send plates, names or notes to a model lookup service.
+
+## Reminders and future automations
+
+Use the shared service templates and show the actual due date or odometer, location or booking link, and a plain explanation. Confirm both targets against the vehicle schedule. Only include explicitly driver-facing fields. Copying, scheduling and sending are different actions. Label each accurately. Future automation controls should show the trigger, recipient, channel, preview and next run before activation. Keep draft and active states distinct.
+
+## Acceptance checks
+
+Test keyboard navigation, light and dark themes, narrow and wide layouts, long names, duplicate models, unavailable lookups, validation errors and an empty shop. Verify that saving once creates one vehicle, and that Save & set reminder opens that vehicle. Recheck the calendar, queue filters and account permissions.

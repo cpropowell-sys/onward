@@ -1,4 +1,7 @@
-﻿function showAddVehicleModal() {
+﻿let owOpeningVehicle = false;
+function showAddVehicleModal(prefill = {}) {
+    if (owOpeningVehicle) return;
+    owOpeningVehicle = true;
     uploadedFile = "";
     $.get('/Vehicle/AddVehiclePartialView', function (data) {
         if (data) {
@@ -6,9 +9,16 @@
             initTagSelector($("#inputTag"));
             initDatePicker($('#inputPurchaseDate'));
             initDatePicker($('#inputSoldDate'));
-            $('#addVehicleModal').modal('show');
+            $('#inputMake').val(prefill.make || '');
+            $('#inputModel').val(prefill.model || '');
+            $('#inputYear').val(prefill.year || '');
+            if (prefill.make === 'Tesla') $('#inputFuelType').val('Electric');
+            $('#addVehicleModal').one('shown.bs.modal', function () {
+                const field = ['inputYear','inputMake','inputModel','inputLicensePlate'].map(id=>this.querySelector('#'+id)).find(input=>input && !input.value);
+                field?.focus();
+            }).modal('show');
         }
-    })
+    }).fail(()=>errorToast("Couldn’t open vehicle intake. Try again.")).always(()=>{owOpeningVehicle = false;});
 }
 function hideAddVehicleModal() {
     $('#addVehicleModal').modal('hide');

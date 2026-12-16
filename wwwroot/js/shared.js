@@ -86,7 +86,9 @@ function viewVehicle(vehicleId, tab) {
         window.location.href = `/Vehicle/Index?vehicleId=${vehicleId}`;
     }
 }
-function saveVehicle(isEdit) {
+function saveVehicle(isEdit, planNext = false) {
+    const intake = document.querySelector('#addVehicleModalContent');
+    if (!isEdit && intake?.dataset.saving === 'true') return;
     var vehicleId = getVehicleModelData().id;
     var vehicleYear = $("#inputYear").val();
     var vehicleMake = $("#inputMake").val();
@@ -202,6 +204,10 @@ function saveVehicle(isEdit) {
     if (hasError) {
         return;
     }
+    if (!isEdit && intake) {
+        intake.dataset.saving = 'true';
+        $(intake).find('.modal-footer button').prop('disabled', true);
+    }
     $.post('/Vehicle/SaveVehicle', {
         id: vehicleId,
         imageLocation: uploadedFile,
@@ -228,6 +234,10 @@ function saveVehicle(isEdit) {
     }, function (data) {
         if (data.success) {
             if (!isEdit) {
+                if (planNext && Number(data.vehicleId) > 0) {
+                    window.location.assign('/Vehicle/Index?vehicleId=' + Number(data.vehicleId) + '&tab=reminder&action=new-reminder');
+                    return;
+                }
                 successToast("Vehicle Added");
                 hideAddVehicleModal();
                 loadGarage();
@@ -246,7 +256,13 @@ function saveVehicle(isEdit) {
         } else {
             errorToast(data.message);
         }
-    });
+    }).fail(() => errorToast("Couldn’t confirm the save. Check the service desk before retrying."))
+      .always(() => {
+          if (!isEdit && intake) {
+              delete intake.dataset.saving;
+              $(intake).find('.modal-footer button').prop('disabled', false);
+          }
+      });
 }
 function toggleOdometerAdjustment() {
     var isChecked = $("#inputHasOdometerAdjustment").is(':checked');

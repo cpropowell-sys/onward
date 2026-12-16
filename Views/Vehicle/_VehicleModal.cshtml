@@ -28,7 +28,7 @@
         <div class="form-group">
             <div class="row">
                 <div class="col-12 col-md-6">
-                    <h6>Vehicle details</h6><label for="inputYear">@translator.Translate(userLanguage, "Year")</label>
+                    <div class="ow-intake-heading"><span id="owIntakeArt" aria-hidden="true"></span><strong id="owIntakeTitle">Vehicle details</strong></div><label for="inputYear">@translator.Translate(userLanguage, "Year")</label>
                     <input type="number" inputmode="numeric" id="inputYear" class="form-control" placeholder="Choose or type a year" value="@(isNew ? "" : Model.Year)">
                     <label for="inputMake">@translator.Translate(userLanguage, "Make")</label>
                     <input type="text" autocomplete="off" id="inputMake" class="form-control" placeholder="@translator.Translate(userLanguage, "Make")" value="@Model.Make">
@@ -151,7 +151,8 @@
     @if (isNew)
     {
         <button type="button" class="btn btn-secondary" onclick="hideAddVehicleModal()">@translator.Translate(userLanguage, "Cancel")</button>
-        <button type="button" onclick="saveVehicle(false)" class="btn btn-primary">@translator.Translate(userLanguage, "Add New Vehicle")</button>
+        <button type="button" onclick="saveVehicle(false)" class="btn btn-outline-secondary">Save only</button>
+        <button type="button" onclick="saveVehicle(false, true)" class="btn btn-primary">Save &amp; set reminder <i class="bi bi-arrow-right"></i></button>
     } else if (!isNew)
     {
         <button type="button" class="btn btn-danger me-auto" onclick="deleteVehicle(@Model.Id)">@translator.Translate(userLanguage, "Delete Vehicle")</button>
