@@ -1,0 +1,62 @@
+@using CarCareTracker.Logic
+@model IReadOnlyList<OnwardPilotPlanner.Run>
+@{
+    ViewData["Title"] = "Automation planner";
+    var unavailable = (bool?)ViewData["StorageUnavailable"] == true;
+    var notice = TempData["PilotNotice"] as string;
+}
+<link rel="stylesheet" href="~/css/onward-pilot.css" asp-append-version="true" />
+<main class="ow-pilot">
+    <a asp-controller="Home" asp-action="Index">Back to Service Desk</a>
+    <h1>Automation planner</h1>
+    <p class="ow-pilot-banner"><strong>Simulation only.</strong> Uses sample data and never sends a text.</p>
+    @if (!string.IsNullOrWhiteSpace(notice)) { <p role="status">@notice</p> }
+    @if (unavailable) { <p role="alert">Simulation history is unavailable. No changes were made.</p> }
+    <div class="ow-pilot-grid">
+        <section aria-labelledby="ow-plan-title">
+            <h2 id="ow-plan-title">Plan a sample follow-up</h2>
+            <form asp-controller="OnwardPilot" asp-action="Run" method="post">
+                <input type="hidden" name="id" value="@Guid.NewGuid()" />
+                <label for="ow-scenario">Sample scenario</label>
+                <select class="form-select" id="ow-scenario" name="scenario">
+                    @foreach(var scenario in OnwardPilotPlanner.Scenarios) { <option value="@scenario.Key">@scenario.Value</option> }
+                </select>
+                <label for="ow-delay">Run the simulation</label>
+                <select class="form-select" id="ow-delay" name="minutes">
+                    <option value="0">Now</option><option value="1">In 1 minute</option><option value="5">In 5 minutes</option>
+                </select>
+                @if (!unavailable) { <button type="submit" class="btn btn-primary">Save and run simulation</button> }
+            </form>
+        </section>
+        <section aria-labelledby="ow-preview-title">
+            <h2 id="ow-preview-title">Sample driver text</h2>
+            <p class="ow-sample">Hi Maya, it’s Daniel at Valley Auto. Your Civic is due for an oil change. Fresh oil helps protect moving engine parts. Want me to help find a time this week?</p>
+            <p>This preview uses a fictional shop and driver. For an actual reminder draft and an optional video link, open <strong>Service Desk → Review</strong>. The sample below evaluates preset outcomes, not live records or contact permissions.</p>
+        </section>
+    </div>
+    <section class="ow-pilot-history" aria-labelledby="ow-history-title">
+        <div class="ow-pilot-history-head"><h2 id="ow-history-title">Simulation history</h2><a asp-action="Index" class="btn btn-outline-secondary">Refresh results</a></div>
+        @if (!unavailable && Model.Count == 0) { <p>No runs yet. Choose a sample above to see what would happen.</p> }
+        @if (!unavailable && Model.Count > 0)
+        {
+            <ul class="ow-run-list">
+                @foreach (var row in Model)
+                {
+                    <li>
+                        <div><strong>@OnwardPilotPlanner.Scenarios[row.Scenario]</strong><br /><span>@row.Result</span></div>
+                        <div><small>@row.DueUtc.UtcDateTime.ToString("yyyy-MM-dd HH:mm") UTC</small>
+                        @if (row.EvaluatedUtc is null)
+                        {
+                            <form asp-action="Cancel" method="post"><input type="hidden" name="id" value="@row.Id" /><button type="submit" class="btn btn-outline-secondary">Cancel run</button></form>
+                        }
+                        </div>
+                    </li>
+                }
+            </ul>
+            @if (Model.Any(row => row.EvaluatedUtc != null))
+            {
+                <form asp-action="ClearFinished" method="post"><button type="submit" class="btn btn-outline-secondary">Clear finished simulations</button></form>
+            }
+        }
+    </section>
+</main>

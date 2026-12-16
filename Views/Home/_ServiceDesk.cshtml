@@ -1,5 +1,7 @@
 @using CarCareTracker.Helper
+@using CarCareTracker.Models
 @inject IConfigHelper config
+@inject Microsoft.Extensions.Configuration.IConfiguration pilotSettings
 @model List<VehicleViewModel>
 @{
     var prefs = config.GetUserConfig(User);
@@ -22,6 +24,10 @@
     <header class="desk-head">
         <div><h1>Service desk</h1><p>@today.ToString("dddd, MMMM d") · @active.Count active @(active.Count == 1 ? "vehicle" : "vehicles")</p></div>
         <div class="desk-actions">
+            @if (config.GetServerAuthEnabled() && User.IsInRole(nameof(UserData.IsRootUser)) &&
+                !StaticHelper.CheckConfigBoolean(pilotSettings, "ONWARD_DISABLE_DRY_RUN")) {
+                <a class="btn btn-outline-secondary" asp-controller="OnwardPilot" asp-action="Index">Automations</a>
+            }
             @if (Model.Count > 0) {
                 <button id="deskView" type="button" aria-pressed="false"><i class="bi bi-grid"></i> Photo view</button>
             }

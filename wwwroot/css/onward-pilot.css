@@ -1,0 +1,18 @@
+.ow-pilot{width:min(100% - 2rem,1080px);margin:24px auto 64px;color:var(--ow-ink)}
+.ow-pilot h1{font-size:clamp(30px,5vw,52px);margin:12px 0}
+.ow-pilot h2{font-size:20px;margin:0 0 14px}
+.ow-pilot a{text-underline-offset:4px}
+.ow-pilot-banner{padding:12px 16px;border-radius:var(--ow-radius);background:var(--ow-tint);color:var(--ow-ink)}
+.ow-pilot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ow-pilot-grid section,.ow-pilot-history{border:1px solid var(--ow-line);background:var(--ow-paper);border-radius:var(--ow-panel);padding:clamp(14px,3vw,24px)}
+.ow-pilot form label{display:block;font-weight:650;margin:12px 0 5px}
+.ow-pilot form select,.ow-pilot .btn{min-height:44px}
+.ow-pilot form select{font-size:16px}
+.ow-pilot form .btn{margin-top:12px}
+.ow-pilot .ow-sample{padding:12px;border:1px solid var(--ow-line);border-radius:var(--ow-radius);line-height:1.55}
+.ow-pilot .ow-pilot-history{margin-top:16px}
+.ow-pilot-history-head,.ow-run-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ow-run-list{list-style:none;padding:0;margin:12px 0}
+.ow-run-list li{padding:12px 0;border-top:1px solid var(--ow-line);overflow-wrap:anywhere}
+.ow-pilot :focus-visible{outline:3px solid var(--ow-focus);outline-offset:3px}
+@media(max-width:640px){.ow-pilot-grid{grid-template-columns:minmax(0,1fr)}.ow-run-list li{align-items:flex-start}}

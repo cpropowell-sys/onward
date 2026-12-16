@@ -17,3 +17,12 @@ From **Service desk → Review**, add the driver's first name for the current dr
 ### Before adding SMS delivery
 
 Use a verified shop sender, record customer opt-in and opt-outs, apply the customer's local quiet hours, and recheck whether the service is booked, completed, or no longer due. Make retries idempotent, log delivery, and test with approved internal numbers before any customer rollout. No SMS integration or schedule is enabled by this preview.
+
+## Automation planner: synthetic pilot
+
+**Service Desk → Automations** is visible to the root operator when app sign-in is enabled. The planner runs predefined sample outcomes immediately or on a 15-second background poll after the selected delay. It saves only scenario, schedule, and result to `data/onward/dry-run-plans.json`, with a 120-record limit, duplicate request protection, and a clear-finished action. Cancel pending runs from History. Use one replica and the existing persistent volume. To pause the pilot, set `ONWARD_DISABLE_DRY_RUN=true`; workers and endpoints then stop processing. This is not a production SMS outbox and cannot transmit any message.
+
+Release sequence:
+1. Read the deployment status for the exact commit. Sign in as the root operator and verify Service Desk → Automations. Confirm signed-out and non-root users cannot get to the planner.
+2. Run Due, Opted Out, Quiet Hours and Booked samples, then schedule a one-minute sample. After the due time, refresh results. Restart against the same volume, then confirm history persists. Do not use real driver data for these checks.
+3. Before any delivery integration, select the pilot shop and verified sender. Use a separate provider test environment. Add durable customer and service-cycle IDs, recorded consent and suppression/opt-outs, a recheck before queueing and before transmission, quiet hours in the customer's time zone, rate caps, and monitored delivery. Keep live sending and customer enrollment off until explicitly approved.
