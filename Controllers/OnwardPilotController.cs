@@ -10,16 +10,19 @@ namespace CarCareTracker.Controllers;
 [AutoValidateAntiforgeryToken]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class OnwardPilotController(OnwardPilotPlanner planner, IConfigHelper config,
-    IConfiguration settings) : Controller
+    IConfiguration settings, IWebHostEnvironment environment) : Controller
 {
     private bool Available() => config.GetServerAuthEnabled() &&
         !StaticHelper.CheckConfigBoolean(settings, "ONWARD_DISABLE_DRY_RUN");
+
+    private string TrialDataRoot => Path.Combine(environment.ContentRootPath, "data");
 
     [HttpGet]
     public IActionResult Index()
     {
         if (!Available()) return StatusCode(403);
         ViewData["TwilioReady"] = OnwardTwilioTestProbe.Ready;
+        ViewData["TwilioTrialState"] = OnwardTwilioTrial.GetState(TrialDataRoot);
         try { return View(planner.Read()); }
         catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException)
         {
@@ -34,6 +37,16 @@ public sealed class OnwardPilotController(OnwardPilotPlanner planner, IConfigHel
     {
         if (!Available() || !OnwardTwilioTestProbe.Ready) return StatusCode(403);
         TempData["PilotNotice"] = await OnwardTwilioTestProbe.CheckAsync(cancellationToken);
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [RequestSizeLimit(8192)]
+    public async Task<IActionResult> SendTwilioTrial([FromForm] string? confirm, CancellationToken cancellationToken)
+    {
+        if (!Available() || !OnwardTwilioTrial.IsStaging) return StatusCode(403);
+        if (!ModelState.IsValid || confirm != "yes") return BadRequest("Confirm the one trial text first.");
+        TempData["PilotNotice"] = await OnwardTwilioTrial.SendOnceAsync(TrialDataRoot, cancellationToken);
         return RedirectToAction(nameof(Index));
     }
 

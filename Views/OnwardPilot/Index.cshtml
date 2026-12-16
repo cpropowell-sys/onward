@@ -3,6 +3,7 @@
 @{
     ViewData["Title"] = "Automation planner";
     var unavailable = (bool?)ViewData["StorageUnavailable"] == true;
+    var trialState = (OnwardTwilioTrial.State?)ViewData["TwilioTrialState"] ?? OnwardTwilioTrial.State.NotStaging;
     var notice = TempData["PilotNotice"] as string;
     static string Explain(string scenario) => scenario switch
     {
@@ -21,7 +22,7 @@
 <main class="ow-pilot">
     <a asp-controller="Home" asp-action="Index">Back to Service Desk</a>
     <h1>Automation planner</h1>
-    <p class="ow-pilot-banner"><strong>Simulation only.</strong> Uses sample data and never sends a text.</p>
+    <p class="ow-pilot-banner"><strong>Simulations never send texts.</strong> The sample follow-ups below don’t use real customer data.</p>
     @if (!string.IsNullOrWhiteSpace(notice)) { <p role="status">@notice</p> }
     @if (unavailable) { <p role="alert">Simulation history is unavailable. No changes were made.</p> }
     <div class="ow-pilot-grid">
@@ -60,7 +61,7 @@
         <h2 id="ow-twilio-title">Twilio connection test</h2>
         @if (ViewData["TwilioReady"] is true)
         {
-            <p>Run one API check with Twilio’s test numbers. The expected result is a rejection (21614). No customer data is used and live texting stays off.</p>
+            <p>Run one API check with Twilio’s test numbers. The expected result is a rejection (21614). No customer data is used and this check can’t deliver a text.</p>
             <form asp-controller="OnwardPilot" asp-action="CheckTwilio" method="post">
                 <button type="submit" class="btn btn-outline-secondary">Check Twilio connection</button>
             </form>
@@ -70,6 +71,32 @@
             <p>Not configured. Add the Twilio test credentials in Railway and enable the test to check the connection. Simulations work without Twilio.</p>
         }
     </section>
+    @if (trialState != OnwardTwilioTrial.State.NotStaging)
+    {
+        <section class="ow-pilot-history" aria-labelledby="ow-trial-title">
+            <h2 id="ow-trial-title">Send one Twilio trial text</h2>
+            @if (trialState == OnwardTwilioTrial.State.Ready)
+            {
+                <p>This sends one real SMS using Twilio’s built-in appointment reminder to the number configured on Railway. It won’t turn on automated reminders.</p>
+                <form asp-controller="OnwardPilot" asp-action="SendTwilioTrial" method="post">
+                    <label for="ow-confirm-trial"><input type="checkbox" id="ow-confirm-trial" name="confirm" value="yes" required /> The configured number is mine and it’s verified in Twilio. Send me one trial text.</label>
+                    <button type="submit" class="btn btn-outline-secondary">Send one trial SMS</button>
+                </form>
+            }
+            else if (trialState == OnwardTwilioTrial.State.AlreadyAttempted)
+            {
+                <p>The one trial attempt for this staging app data has been used. Check Twilio Logs for its status. Onward won’t retry.</p>
+            }
+            else if (trialState == OnwardTwilioTrial.State.Unavailable)
+            {
+                <p>Staging data storage isn’t available, so the trial send is blocked.</p>
+            }
+            else
+            {
+                <p>Not configured. Add the Limited Trial credentials and your verified US phone number in Railway staging to enable this separate one-time test.</p>
+            }
+        </section>
+    }
     <section class="ow-pilot-history" aria-labelledby="ow-history-title">
         <div class="ow-pilot-history-head"><h2 id="ow-history-title">Simulation history</h2><a asp-action="Index" class="btn btn-outline-secondary">Refresh results</a></div>
         @if (!unavailable && Model.Count == 0) { <p>No runs yet. Choose a sample above to see what would happen.</p> }
