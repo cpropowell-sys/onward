@@ -8,7 +8,13 @@ for (const file of ['vehicles','onward']) vm.runInContext(fs.readFileSync('wwwro
 const ui=vm.runInContext('OnwardUI',context);
 const tacoma=ui.photoFor('Toyota','Tacoma',2024);
 assert.equal(tacoma.file,'toyota-tacoma-2024.webp');
-assert.equal(ui.photoFor('Toyota','Tacoma',2018),null);
+assert.equal(ui.photoFor('Toyota','Tacoma',2018).year,2018);
+assert.equal(ui.photoFor('Toyota','Tacoma',1997),null);
+assert.equal(ui.photoFor('Toyota','Tacoma',2026,'',true).year,2024);
+assert.equal(ui.photoFor('Chevy','Tahoe',2023).year,2023);
+assert.equal(ui.photoFor('Honda','Odyssey',2025).year,2025);
+assert.equal(ui.car('Toyota','Tacoma',2026,'',true,true).children[1].textContent,'Model reference · 2024 TRD Off-Road');
+assert.equal(ui.car('Honda','Not a model',2026,'',true,true).textContent,'No reference photo');
 assert.equal(ui.photoFor('Ford','F-150',2024,'Tremor').trim,'Tremor');
 assert.equal(ui.photoFor('Ford','F150').year,2025);
 assert.equal(ui.photoFor('Ford','F-150','unknown'),null);
