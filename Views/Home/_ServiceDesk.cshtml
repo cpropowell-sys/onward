@@ -1,0 +1,84 @@
+@using CarCareTracker.Helper
+@inject IConfigHelper config
+@model List<VehicleViewModel>
+@{
+    var prefs = config.GetUserConfig(User);
+    var map = (Dictionary<int, List<ReminderRecordViewModel>>)ViewData["ShopReminders"]!;
+    var active = Model.Where(v => map.ContainsKey(v.Id)).ToList();
+    var today = DateTime.Today;
+    int Rank(ReminderRecordViewModel r, int mileage)
+    {
+        if (r == null) return 3;
+        if ((r.UserMetric != ReminderMetric.Odometer && r.Date.Date <= today)
+            || (r.UserMetric != ReminderMetric.Date && mileage >= r.Mileage)) return 0;
+        return r.Urgency == ReminderUrgency.VeryUrgent || r.Urgency == ReminderUrgency.Urgent ? 1 : 2;
+    }
+    var queue = active.SelectMany(v => map[v.Id].DefaultIfEmpty().Select(r => new {
+        Car = v, Service = r, Priority = Rank(r!, v.LastReportedMileage)
+    })).OrderBy(x => x.Priority).ThenBy(x => x.Service == null || x.Service.UserMetric == ReminderMetric.Odometer ? DateTime.MaxValue : x.Service.Date).ToList();
+    var labels = new [] { "Due now", "Due soon", "Scheduled", "No reminder" };
+}
+<section id="desk" aria-label="Service desk">
+    <header class="desk-head">
+        <div><h1>Service desk</h1><p>@today.ToString("dddd, MMMM d") · @active.Count active @(active.Count == 1 ? "vehicle" : "vehicles")</p></div>
+        <div class="desk-actions">
+            @if (Model.Count > 0) {
+                <button id="deskView" type="button" aria-pressed="false"><i class="bi bi-grid"></i> Photo view</button>
+            }
+            <button class="desk-primary" type="button" onclick="showAddVehicleModal()"><i class="bi bi-plus-lg"></i> Add vehicle</button>
+        </div>
+    </header>
+    <div id="deskQueue">
+    @if (active.Count == 0) {
+        <div class="desk-welcome">
+            <div>
+                <h2>Start with a vehicle</h2>
+                <p>Add the year, make and model. Include the plate so you can find the right car the next time the driver calls.</p>
+                <button type="button" onclick="showAddVehicleModal()">Add a vehicle <i class="bi bi-arrow-right"></i></button>
+            </div>
+            <img src="/defaults/desk-truck.svg" alt="" width="420" height="220">
+        </div>
+        <h2 class="desk-sub">At the end of a visit</h2>
+        <div class="desk-guide">
+            <div><i class="bi bi-clipboard-check"></i><h3>Log the work</h3><p>Open Service history to record the work you finished and the odometer reading.</p></div>
+            <div><i class="bi bi-bell"></i><h3>Set the next reminder</h3><p>Choose fluids, tires, ignition or battery service. Set a date, a mileage target or both.</p></div>
+            <div><i class="bi bi-chat-left-text"></i><h3>Give the driver a plan</h3><p>Preview and copy a message with the service target, shop address and reason to return.</p></div>
+        </div>
+    } else {
+        <div class="desk-stats" aria-label="Filter service queue">
+            <button data-filter="all" aria-pressed="true">All vehicles<strong>@active.Count</strong></button>
+            @foreach (var k in new [] {0, 1, 3}) {
+                <button data-filter="@k" aria-pressed="false"><span class="desk-dot dot-@k"></span>@(labels[k])<strong>@queue.Count(x => x.Priority == k)</strong></button>
+            }
+        </div>
+        <section class="desk-list">
+            <div class="desk-tools">
+                <div><h2>Service queue</h2><p id="deskCount" role="status"></p></div>
+                <label><i class="bi bi-search"></i><input id="deskSearch" type="search" aria-label="Find a vehicle or service" placeholder="Search plate, vehicle, tag or service"></label>
+            </div>
+            <div class="desk-columns" aria-hidden="true"><span>Vehicle</span><span>Service &amp; target</span><span>Status</span><span>Actions</span></div>
+            @foreach (var job in queue) {
+                var v = job.Car;
+                var r = job.Service;
+                var unit = v.UseHours ? "h" : prefs.UseMPG ? "mi" : "km";
+                var name = $"{v.Year} {v.Make} {v.Model}";
+                var id = StaticHelper.GetVehicleIdentifier(v);
+                var reminderUrl = $"/Vehicle/Index?vehicleId={v.Id}&tab=reminder" + (r == null ? "&action=new-reminder" : "");
+                var target = new List<string>();
+                if (r != null && r.UserMetric != ReminderMetric.Odometer) target.Add(r.Date.ToString("MMM d, yyyy"));
+                if (r != null && r.UserMetric != ReminderMetric.Date) target.Add($"{r.Mileage:N0} {unit}");
+                <article class="desk-job" data-priority="@job.Priority" data-vehicle="@v.Id" data-find="@name @id @v.LicensePlate @(string.Join(" ", v.Tags)) @(r?.Description)">
+                    <div><a href="/Vehicle/Index?vehicleId=@v.Id">@name</a><small>@id @(v.LastReportedMileage > 0 ? $" · {v.LastReportedMileage:N0} {unit}" : "")</small></div>
+                    <div><strong>@(r?.Description ?? "Set up a follow-up")</strong><small>@(target.Count == 0 ? "No target yet" : string.Join(" or ", target))</small></div>
+                    <span class="desk-pill pill-@job.Priority">@(labels[job.Priority])</span>
+                    <div class="desk-links">
+                        <a href="/Vehicle/Index?vehicleId=@v.Id&amp;tab=servicerecord">Service history</a>
+                        <a class="desk-remind" href="@reminderUrl">@(r == null ? "+ Reminder" : "Reminders")</a>
+                    </div>
+                </article>
+            }
+            <div id="deskEmpty" hidden><p>No matches in this view.</p><button type="button">Show all vehicles</button></div>
+        </section>
+    }
+    </div>
+</section>

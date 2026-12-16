@@ -74,7 +74,10 @@ namespace CarCareTracker.Controllers
                 vehiclesStored = _userLogic.FilterUserVehicles(vehiclesStored, GetUserID());
             }
             var garageConfig = _config.GetUserConfig(User);
-            var vehicleViewModels = vehiclesStored.Select(x =>
+            var shopReminders = new Dictionary<int, List<ReminderRecordViewModel>>();
+            ViewData["ShopReminders"] = shopReminders;
+            var today = DateTime.Today;
+            var vehicleViewModels = vehiclesStored.Where(v => !garageConfig.HideSoldVehicles || string.IsNullOrWhiteSpace(v.SoldDate)).Select(x =>
             {
                 var vehicleVM = new VehicleViewModel
                 {
@@ -99,16 +102,11 @@ namespace CarCareTracker.Controllers
                 {
                     var vehicleRecords = _vehicleLogic.GetVehicleRecords(x.Id);
                     var distanceUnit = x.UseHours ? "h" : garageConfig.UseMPG ? "mi." : "km";
-                    if (vehicleVM.DashboardMetrics.Contains(DashboardMetric.Default))
-                    {
-                        vehicleVM.LastReportedMileage = _vehicleLogic.GetMaxMileage(vehicleRecords);
-                        vehicleVM.HasReminders = _vehicleLogic.GetVehicleHasUrgentOrPastDueReminders(x.Id, vehicleVM.LastReportedMileage);
-                    }
+                    vehicleVM.LastReportedMileage = _vehicleLogic.GetMaxMileage(vehicleRecords);
                     if (vehicleVM.DashboardMetrics.Contains(DashboardMetric.CostPerMile))
                     {
                         var vehicleTotalCost = _vehicleLogic.GetVehicleTotalCost(vehicleRecords);
-                        var maxMileage = vehicleVM.DashboardMetrics.Contains(DashboardMetric.Default)
-                            ? vehicleVM.LastReportedMileage : _vehicleLogic.GetMaxMileage(vehicleRecords);
+                        var maxMileage = vehicleVM.LastReportedMileage;
                         var minMileage = _vehicleLogic.GetMinMileage(vehicleRecords);
                         var totalDistance = maxMileage - minMileage;
                         vehicleVM.CostPerMile = totalDistance != default ? vehicleTotalCost / totalDistance : 0.00M;
@@ -118,6 +116,17 @@ namespace CarCareTracker.Controllers
                     {
                         vehicleVM.TotalCost = _vehicleLogic.GetVehicleTotalCost(vehicleRecords);
                     }
+                }
+                else
+                {
+                    vehicleVM.LastReportedMileage = _vehicleLogic.GetMaxMileage(x.Id);
+                }
+                if (string.IsNullOrWhiteSpace(x.SoldDate))
+                {
+                    var records = _reminderRecordDataAccess.GetReminderRecordsByVehicleId(x.Id);
+                    var pending = _reminderHelper.GetReminderRecordViewModels(records, vehicleVM.LastReportedMileage, today).ToList();
+                    shopReminders[x.Id] = pending;
+                    vehicleVM.HasReminders = pending.Any(r => r.Urgency == ReminderUrgency.VeryUrgent || r.Urgency == ReminderUrgency.PastDue);
                 }
                 return vehicleVM;
             }).ToList();

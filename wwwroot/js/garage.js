@@ -15,9 +15,12 @@ function hideAddVehicleModal() {
 }
 //refreshable function to reload Garage PartialView
 function loadGarage() {
+    const pane = $("#garage-tab-pane");
+    pane.html('<div class="p-4 text-center" role="status">Loading service desk…</div>');
     $.get('/Home/Garage', function (data) {
-        $("#garage-tab-pane").html(data);
-    });
+        pane.html(data);
+        initOnwardDesk();
+    }).fail(() => pane.html('<div role="alert" class="p-4">Couldn’t load vehicles. <button class="btn btn-outline-secondary" onclick="loadGarage()">Try again</button></div>'));
 }
 function loadSettings() {
     $.get('/Home/Settings', function (data) {

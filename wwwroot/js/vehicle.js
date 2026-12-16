@@ -186,6 +186,12 @@ function getVehicleReminders(vehicleId) {
     $.get(`/Vehicle/GetReminderRecordsByVehicleId?vehicleId=${vehicleId}`, function (data) {
         if (data) {
             $("#reminder-tab-pane").html(data);
+            const url = new URL(window.location.href);
+            if (url.searchParams.get("action") === "new-reminder") {
+                url.searchParams.delete("action");
+                history.replaceState(history.state, "", url);
+                showAddReminderModal();
+            }
             restoreScrollPosition();
             getVehicleHaveImportantReminders(vehicleId);
         }

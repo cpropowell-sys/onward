@@ -10,12 +10,8 @@
     var searchExist = userConfig.ShowSearch && Model.Count() > 1;
     var renderTopRow = tagsExist || searchExist;
 }
-<div id="garageContainer">
-    <section class="rounded-4 p-3 p-md-4 mb-3" style="background:#12362a;color:#f7f8f1">
-        <h1 class="h3 mb-2">Plan the next service</h1>
-        <p class="mb-0">Choose a vehicle to remind its driver when to come in, where to go and why it matters.</p>
-        <div class="mt-2 small" style="color:#def887">Fluids &nbsp; / &nbsp; Tires &nbsp; / &nbsp; Ignition &nbsp; / &nbsp; Battery</div>
-    </section>
+@await Html.PartialAsync("_ServiceDesk", Model)
+<div id="garageContainer" hidden>
 @if (renderTopRow)
 {
     <div class='row'>
@@ -54,7 +50,7 @@
             {
                 <div class="col-lg-4 col-md-6 col-12 garage-item user-select-none" onclick="handleGarageItemClick(this, @vehicle.Id)" oncontextmenu="showGarageContextMenu(this)" data-tags='@string.Join(" ", vehicle.Tags)' data-rowId="@vehicle.Id" id="gridVehicle_@vehicle.Id" data-extra-fields="@await Html.PartialAsync("_VehicleExtraFields", vehicle.ExtraFields)" onmousemove="garageRangeMouseMove(this)" ontouchstart="detectGarageLongTouch(this)" ontouchend="detectGarageTouchEndPremature(this)">
                     <div class="card">
-                        <img loading="lazy" decoding="async" src="@vehicle.ImageLocation" style="height:145px; object-fit:cover; pointer-events:none; @(string.IsNullOrWhiteSpace(vehicle.SoldDate) ? "" : "filter: grayscale(100%);")" />
+                        <img loading="lazy" decoding="async" data-desk-src="@vehicle.ImageLocation" style="height:145px; object-fit:cover; pointer-events:none; @(string.IsNullOrWhiteSpace(vehicle.SoldDate) ? "" : "filter: grayscale(100%);")" />
                         @if (!string.IsNullOrWhiteSpace(vehicle.SoldDate))
                         {
                             <div class="vehicle-sold-banner">
@@ -98,7 +94,7 @@
         }
          <div class="col-lg-4 col-md-6 col-12 garage-item-add user-select-none">
             <div class="card d-flex justify-content-center align-items-center" onclick="showAddVehicleModal()" style="height:100%; min-height: 145px; border-style:dashed;">
-                <img src="/defaults/addnew_vehicle.png" style="object-fit:scale-down;pointer-events:none;" />
+                <button type="button" class="btn btn-success">+ Add vehicle</button>
             </div>
         </div> 
     </div>
@@ -107,7 +103,7 @@
         <div class="d-flex justify-content-center align-items-center mt-2">
             <div class="col-lg-4 col-md-6 col-12 garage-item-add user-select-none">
                 <div class="card d-flex justify-content-center align-items-center" onclick="showAddVehicleModal()" style="height:100%; min-height: 145px; border-style:dashed;">
-                    <img src="/defaults/addnew_vehicle.png" style="object-fit:scale-down;pointer-events:none;" />
+                    <button type="button" class="btn btn-success">+ Add vehicle</button>
                 </div>
             </div>
         </div>

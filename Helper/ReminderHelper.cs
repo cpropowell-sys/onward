@@ -77,9 +77,10 @@ namespace CarCareTracker.Helper
         public List<ReminderRecordViewModel> GetReminderRecordViewModels(List<ReminderRecord> reminders, int currentMileage, DateTime dateCompare)
         {
             List<ReminderRecordViewModel> reminderViewModels = new List<ReminderRecordViewModel>();
-            var reminderUrgencyConfig = _config.GetReminderUrgencyConfig();
+            var defaults = _config.GetReminderUrgencyConfig();
             foreach (var reminder in reminders)
             {
+                var reminderUrgencyConfig = defaults;
                 if (reminder.UseCustomThresholds)
                 {
                     reminderUrgencyConfig = reminder.CustomThresholds;

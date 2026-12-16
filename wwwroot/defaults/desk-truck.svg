@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 220" fill="none">
+<defs><pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" stroke="#80bd9d" opacity=".18"/></pattern><g id="wheel"><circle r="28" fill="#0a2922" stroke="#bcdac6" stroke-width="2"/><circle r="18" fill="#2d584b" stroke="#82a791" stroke-width="2"/><circle r="7" fill="#def887"/><path d="M0-13h1M0 13h1M-13 0h1M13 0h1" stroke="#e7f4d6" stroke-width="4" stroke-linecap="round"/></g></defs>
+<rect width="420" height="220" fill="url(#grid)"/>
+<circle cx="308" cy="69" r="42" fill="#dff787"/>
+<path d="M5 131L99 52l32 21 65-55 97 92 58-43 68 55v61H5" fill="#245443"/><path d="M0 135L85 93l54 31L230 71l87 55 69-31 34 29v60H0" fill="#336652"/>
+<path d="M8 188h401M52 196h87m21 0h39m85 0h88" stroke="#96b79d" stroke-width="2"/>
+<g stroke="#0b3027" stroke-width="3" stroke-linejoin="round">
+<path d="M35 104h130V65q0-6 8-6h80q7 0 12 6l39 40 63 9q13 2 13 14v35H31z" fill="#def887"/>
+<path d="M39 120h335v30H39" fill="#a6cd75" stroke="none"/>
+<path d="M177 69h39v35h-39zm48 0h26l36 35h-62z" fill="#204d42"/>
+<path d="M167 105v45h103v-44m-48 1v42M37 113h124m72 4h12m-67 0h12"/>
+<path d="M31 118h12v20H31z" fill="#f28855"/><path d="M359 120h22v13h-22z" fill="#fffce0"/>
+<path d="M25 150h362v13H25z" fill="#789c84"/>
+<path d="M65 163a36 36 0 0 1 72 0m143 0a36 36 0 0 1 72 0" fill="#103b30"/>
+</g><use href="#wheel" x="101" y="159"/><use href="#wheel" x="316" y="159"/></svg>
