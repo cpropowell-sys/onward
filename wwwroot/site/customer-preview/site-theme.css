@@ -1,0 +1,8 @@
+@font-face{font-family:Geist;src:url('../Geist-Regular.woff2') format('woff2');font-display:swap}
+@font-face{font-family:Pixel;src:url('../GeistPixel-Square.woff2') format('woff2');font-display:swap}
+:root{--ow-ink:#143427;--ow-muted:#466252;--ow-line:#d8e4da;--ow-paper:#fff;--ow-page:#f2f6ef;--ow-tint:#e8f0e7;--ow-focus:#334155;--ow-panel:16px;--ow-radius:10px;--ow-field:44px}
+@media(prefers-color-scheme:dark){:root{--ow-ink:#e8f2e9;--ow-muted:#b8cbbb;--ow-line:#354c43;--ow-paper:#142823;--ow-page:#0d1e1a;--ow-tint:#233b34;--ow-focus:#d4dde8}}
+body{font:16px/1.5 Geist,system-ui,sans-serif;color:var(--ow-ink);background:var(--ow-page)}
+h1{font-family:Pixel,Geist,system-ui,sans-serif;font-weight:400}
+.bar a{color:var(--ow-ink);font-weight:600}
+:focus-visible{outline:2px solid var(--ow-focus);outline-offset:3px}
