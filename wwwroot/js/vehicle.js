@@ -258,6 +258,7 @@ function showAddReminderModal(reminderModalInput) {
         let blankReminderModal = { vehicleId: GetVehicleId().vehicleId };
         $.post('/Vehicle/GetAddReminderRecordPartialView', { reminderModel: blankReminderModal }, function (data) {
             $("#reminderRecordModalContent").html(data);
+            addOnwardTemplates();
             initDatePicker($('#reminderDate'), true);
             initTagSelector($("#reminderRecordTag"));
             $("#reminderRecordModal").modal("show");
@@ -898,4 +899,55 @@ function setLastOdometer(mileageInputId) {
         }
         $(`#${mileageInputId}`).val(data);
     });
+}
+// Only mount on a new, blank reminder. Leave edits and service history intact.
+function addOnwardTemplates() {
+    const modal = document.getElementById('reminderRecordModalContent');
+    const description = modal.querySelector('#reminderDescription');
+    const notes = modal.querySelector('#reminderNotes');
+    if (!description || !notes || modal.querySelector('#onwardService')) return;
+
+    const services = [
+        ['Engine oil change', 'Fresh oil helps protect moving engine parts from wear.'],
+        ['Coolant check', 'Checking coolant level and condition helps identify overheating risks.'],
+        ['Brake fluid check', 'Brake fluid absorbs moisture over time. A test helps determine when it needs changing.'],
+        ['Transmission fluid check', 'A fluid check can reveal leaks or signs of wear.'],
+        ['Tire rotation', 'Rotation helps tires wear more evenly.'],
+        ['Tire tread check', 'A tread check can reveal uneven wear and reduced grip in rain.'],
+        ['Spark plug service', 'Worn spark plugs can cause rough starts or misfires.'],
+        ['Ignition system check', 'Checking plugs and coils can help explain rough running.'],
+        ['Battery and charging test', 'Testing can catch a weak battery or charging problem before a missed start.']
+    ];
+    const panel = document.createElement('div');
+    panel.className = 'border rounded p-3 mb-3';
+    panel.innerHTML = `
+        <label for="onwardService" class="form-label fw-semibold">Onward service templates</label>
+        <select id="onwardService" class="form-select mb-2"><option value="">Choose a service</option></select>
+        <input class="form-control mb-2" aria-label="Shop address or booking link" placeholder="Shop address or booking link (optional)">
+        <p class="small mb-2" aria-live="polite"></p>
+        <button type="button" class="btn btn-sm btn-outline-success" disabled>Apply template</button>
+        <div class="form-text">Set the date or mileage below using the vehicle’s maintenance schedule.</div>`;
+    const select = panel.querySelector('select');
+    const apply = panel.querySelector('button');
+    const preview = panel.querySelector('p');
+    services.forEach(([title], i) => select.add(new Option(title, String(i))));
+    select.onchange = () => {
+        apply.disabled = !select.value;
+        preview.textContent = services[select.value]?.[1] || '';
+    };
+    apply.onclick = () => {
+        const service = services[select.value];
+        if (!service) return;
+        if ((description.value.trim() || notes.value.trim()) &&
+            !window.confirm('Replace the reminder description and notes with this template?')) return;
+        const shop = panel.querySelector('input').value.trim();
+        description.value = service[0];
+        notes.value = 'Why: ' + service[1] + (shop ? '\nWhere: ' + shop : '');
+        for (const field of [description, notes]) {
+            field.dispatchEvent(new Event('input', { bubbles: true }));
+            field.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        preview.textContent = 'Applied. Review the description, notes and service timing before saving.';
+    };
+    (modal.querySelector('.modal-body') || modal).prepend(panel);
 }
