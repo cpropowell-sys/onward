@@ -160,6 +160,13 @@ function onwardCombo(input, options) {
         input.dispatchEvent(new Event('input',{bubbles:true}));
         input.dispatchEvent(new Event('change',{bubbles:true}));
         hide();
+        const form=input.closest('.ow-intake');
+        const order=['inputYear','inputMake','inputModel','inputTrim','inputLicensePlate'];
+        const next=order.slice(order.indexOf(input.id)+1).map(id=>form?.querySelector('#'+id)).find(el=>el && !el.value);
+        if(next && form.closest('#addVehicleModal')){
+            next.focus();
+            if(next.id!=='inputLicensePlate')next.click();
+        }
     }
     function show(all=false) {
         const matches=onwardMatches(options(),all?'':input.value);
@@ -215,6 +222,12 @@ function onwardIntake(modal) {
     const latest=new Date().getFullYear()+1;
     onwardCombo(year,()=>Array.from({length:latest-1899},(_,i)=>String(latest-i)));
     onwardCombo(make,()=>onwardMakes);
+    const trim=modal.querySelector('#inputTrim');
+    if(trim){
+        const saved=Array.from(document.querySelectorAll('#desk .desk-job[data-trim]'),row=>row.dataset);
+        const refreshTrim=onwardCombo(trim,()=>OnwardUI.trimChoices(year.value,make.value,model.value,saved));
+        for(const field of [year,make,model])field.addEventListener('input',refreshTrim);
+    }
     const brand=()=>onwardMakes.find(m=>onwardKey(m)===onwardKey(make.value));
     const key=()=>brand()+'|'+year.value;
     const refresh=onwardCombo(model,()=>onwardModels.get(key()) || onwardCommon[brand()]?.split('|') || []);

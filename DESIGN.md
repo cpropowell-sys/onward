@@ -26,6 +26,8 @@ Use one filled primary action per decision, with quieter alternatives. Use visib
 
 Use OnwardUI in wwwroot/js/vehicles.js and its companion vehicles.css. Call makeBadge(make) for a make, car(make, model) for the body silhouette and preview(element, make, model) for both. For static views add data-ow-make and data-ow-model. Reuse the common model index from onward.js. Add new body shapes to profiles and kind in one place. Silhouettes are illustrative. The label, plate and vehicle ID identify a car.
 
+Keep the intake sequence year, make, model, trim, then plate. Show saved trims in vehicle labels. Allow an unknown trim and treat suggestions as examples only.
+
 Show shop vehicles before catalog suggestions when records exist. Keep saved vehicles distinct by ID. Open the correct record directly. Unknown models must remain editable. Search locally before requesting suggestions. Never send plates, names or notes to a model lookup service.
 
 ## Reminders and future automations

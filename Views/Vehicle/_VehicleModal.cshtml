@@ -6,6 +6,8 @@
     var userConfig = config.GetUserConfig(User);
     var userLanguage = userConfig.UserLanguage;
     var isNew = Model.Id == 0;
+    var trimField = Model.ExtraFields.FirstOrDefault(OnwardTrim.IsTrim);
+    var trimName = trimField?.Name ?? "Trim";
     if (Model.ImageLocation == "/defaults/noimage.png")
     {
         Model.ImageLocation = "";
@@ -34,9 +36,14 @@
                     <input type="text" autocomplete="off" id="inputMake" class="form-control" placeholder="@translator.Translate(userLanguage, "Make")" value="@Model.Make">
                     <label for="inputModel">@translator.Translate(userLanguage, "Model")</label>
                     <input type="text" autocomplete="off" id="inputModel" class="form-control" placeholder="@translator.Translate(userLanguage, "Model")" value="@Model.Model"><small class="ow-note" role="status" id="owModelHint">Choose a suggestion or type a model.</small>
+                    <div class="extra-field">
+                        <label for="inputTrim">@trimName</label>
+                        <input id="inputTrim" type="text" autocomplete="off" maxlength="100" class="form-control @(trimField?.IsRequired == true ? "extra-field-required" : "")" placeholder="@trimName" value="@OnwardTrim.Read(Model.ExtraFields)">
+                        <small class="ow-note">Confirm the trim for this year or type it in.</small>
+                    </div>
                     <label for="inputLicensePlate">@translator.Translate(userLanguage, "License Plate")</label>
                     <input type="text" autocapitalize="characters" id="inputLicensePlate" class="form-control" placeholder="@translator.Translate(userLanguage, "License Plate")" value="@Model.LicensePlate">
-                    @await Html.PartialAsync("_ExtraField", Model.ExtraFields)
+                    @await Html.PartialAsync("_ExtraField", Model.ExtraFields.Where(field => !OnwardTrim.IsTrim(field)).ToList())
                     <label for="inputIdentifier" class="@(!Model.ExtraFields.Any() ? "d-none" : "")">@translator.Translate(userLanguage, "Identifier")</label>
                     <select class="form-select @(!Model.ExtraFields.Any() ? "d-none" : "")" id="inputIdentifier" )>
                         <!option value="LicensePlate" @(Model.VehicleIdentifier == "LicensePlate" ? "selected" : "")>@translator.Translate(userLanguage, "License Plate")</!option>

@@ -73,7 +73,7 @@ namespace CarCareTracker.Controllers
             if (!User.IsInRole(nameof(UserData.IsRootUser)))
                 vehicles = _userLogic.FilterUserVehicles(vehicles, GetUserID());
             return Json(vehicles.Where(v => string.IsNullOrWhiteSpace(v.SoldDate))
-                .Select(v => new { id = v.Id, make = v.Make, model = v.Model, name = $"{v.Year} {v.Make} {v.Model} · {StaticHelper.GetVehicleIdentifier(v)}" })
+                .Select(v => new { id = v.Id, make = v.Make, model = v.Model, name = $"{v.Year} {v.Make} {v.Model} {OnwardTrim.Read(v.ExtraFields)} · {StaticHelper.GetVehicleIdentifier(v)}" })
                 .OrderBy(v => v.name));
         }
 

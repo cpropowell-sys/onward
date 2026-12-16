@@ -55,14 +55,40 @@ const OnwardUI = (() => {
         if (model) el.append(car(make,model));
     }
     function intake(modal,year,make,model) {
+        const trim=modal.querySelector('#inputTrim');
         const art=modal.querySelector('#owIntakeArt'),title=modal.querySelector('#owIntakeTitle');
         if(!art || !title)return;
         function display(){
             preview(art,make.value,model.value);
-            title.textContent=[year.value,make.value,model.value].filter(Boolean).join(' ') || 'Vehicle details';
+            title.textContent=[year.value,make.value,model.value,trim?.value].filter(Boolean).join(' ') || 'Vehicle details';
         }
-        for(const el of [year,make,model])el.addEventListener('input',display);
+        for(const el of [year,make,model,trim].filter(Boolean))el.addEventListener('input',display);
         display();
+    }
+    // Suggestions are editable. Never assign trim or infer maintenance from a badge.
+    const modelTrims = {
+        hondacivic:'LX|Sport|EX|EX-L|Touring|Sport Touring|Si|Type R',
+        hondaaccord:'LX|Sport|EX|EX-L|Touring|Sport-L',
+        hondacrv:'LX|EX|EX-L|Touring|Sport|Sport Touring',
+        toyotacamry:'L|LE|SE|XLE|XSE|TRD',
+        toyotacorolla:'L|LE|SE|XLE|XSE|S',
+        toyotarav4:'LE|XLE|XLE Premium|SE|XSE|Adventure|Limited|TRD Off-Road',
+        toyotatacoma:'SR|SR5|TRD Sport|TRD Off-Road|Limited|TRD Pro|Trailhunter',
+        toyotatundra:'SR|SR5|Limited|Platinum|1794 Edition|TRD Pro|Capstone',
+        fordf150:'XL|XLT|Lariat|King Ranch|Platinum|Limited|Tremor|Raptor|STX',
+        fordmustang:'EcoBoost|EcoBoost Premium|GT|GT Premium|Dark Horse',
+        chevroletsilverado1500:'WT|Custom|LT|RST|LTZ|Trail Boss|High Country|ZR2',
+        nissanaltima:'S|SR|SV|SL|Platinum|2.5 S|3.5 SR',
+        jeepwrangler:'Sport|Sport S|Willys|Sahara|Rubicon',
+        ram1500:'Tradesman|Big Horn|Laramie|Rebel|Limited|TRX',
+        gmcsierra1500:'Pro|SLE|SLT|Elevation|AT4|Denali'
+    };
+    function trimChoices(year,make,model,records) {
+        const key=onwardKey(make+model);
+        if(!make || !model)return [];
+        const known=records.filter(v=>onwardKey(v.make+v.model)===key && v.year===String(year)).map(v=>v.trim).filter(Boolean);
+        const options=modelTrims[key]?.split('|') || ['Base','Sport','Limited','Premium','Touring'];
+        return Array.from(new Map([...known,...options].map(t=>[onwardKey(t),t])).values());
     }
     function matchCars(records,query,make) {
         const alias={vw:'volkswagen',chevy:'chevrolet',benz:'mercedesbenz'};
@@ -82,8 +108,8 @@ const OnwardUI = (() => {
             const d=row.dataset;
             row.querySelector('.ow-row-art').replaceChildren(car(d.make,d.model));
             if(saved.has(d.vehicle))return;
-            const record={make:d.make,model:d.model,year:d.year,plate:[...new Set([d.plate,d.ref].filter(Boolean))].join(" · "),id:d.vehicle,unplanned:d.priority==="3",
-                key:onwardKey([d.year,d.make,d.model,d.plate,d.ref].join(' '))};
+            const record={make:d.make,model:d.model,trim:d.trim,year:d.year,plate:[...new Set([d.plate,d.ref].filter(Boolean))].join(" · "),id:d.vehicle,unplanned:d.priority==="3",
+                key:onwardKey([d.year,d.make,d.model,d.trim,d.plate,d.ref].join(' '))};
             saved.set(d.vehicle,record);
             addModel(d.make,d.model);
         });
@@ -110,7 +136,7 @@ const OnwardUI = (() => {
                 const top=document.createElement('span'),name=document.createElement('strong'),detail=document.createElement('span');
                 top.className='ow-tile-top';
                 top.append(makeBadge(item.make),document.createTextNode(item.make));
-                name.textContent=item.model;
+                name.textContent=[item.model,item.trim].filter(Boolean).join(' ');
                 detail.className='ow-tile-sub';
                 detail.textContent=isSaved ? [item.year,item.plate].filter(Boolean).join(' · ') : (year?year+' · ':'')+'Add vehicle';
                 const icon=document.createElement('i');
@@ -150,5 +176,5 @@ const OnwardUI = (() => {
         const input=document.getElementById('owFindCar');
         if(input?.getClientRects().length){e.preventDefault();input.focus();input.select();}
     });
-    return {picker,makeBadge,car,intake,kind,matchCars,preview};
+    return {trimChoices,picker,makeBadge,car,intake,kind,matchCars,preview};
 })();

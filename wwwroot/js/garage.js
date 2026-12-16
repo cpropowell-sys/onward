@@ -14,7 +14,7 @@ function showAddVehicleModal(prefill = {}) {
             $('#inputYear').val(prefill.year || '');
             if (prefill.make === 'Tesla') $('#inputFuelType').val('Electric');
             $('#addVehicleModal').one('shown.bs.modal', function () {
-                const field = ['inputYear','inputMake','inputModel','inputLicensePlate'].map(id=>this.querySelector('#'+id)).find(input=>input && !input.value);
+                const field = ['inputYear','inputMake','inputModel','inputTrim','inputLicensePlate'].map(id=>this.querySelector('#'+id)).find(input=>input && !input.value);
                 field?.focus();
             }).modal('show');
         }

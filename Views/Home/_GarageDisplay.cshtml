@@ -81,7 +81,7 @@
                         <div class="card-body"><span class="ow-photo-mark" data-ow-make="@vehicle.Make" data-ow-model="@vehicle.Model"></span>
                             <small class="garage-item-attribute card-title text-truncate garage-item-year" data-unit="@vehicle.Year">@($"{vehicle.Year}")</small>
                             <h5 class="garage-item-attribute card-title text-truncate">@($"{vehicle.Make}")</h5>
-                            <h5 class="garage-item-attribute card-title text-truncate">@($"{vehicle.Model}")</h5>
+                            <h5 class="garage-item-attribute card-title text-truncate">@vehicle.Model @OnwardTrim.Read(vehicle.ExtraFields)</h5>
                             <small class="garage-item-attribute card-text text-truncate">@StaticHelper.GetVehicleIdentifier(vehicle)</small>
                             @if (string.IsNullOrWhiteSpace(vehicle.SoldDate) && userConfig.TabOrder.Contains(ImportMode.ReminderRecord))
                             {
