@@ -55,6 +55,11 @@ function bindTabEvent() {
             case "library-tab":
                 onwardLibrary();
                 break;
+            case "demo-tab": {
+                const demo=document.getElementById('owDemoFrame');
+                if(demo&&!demo.hasAttribute('src'))demo.src=demo.dataset.src;
+                break;
+            }
             case "garage-tab":
                 loadGarage();
                 break;
@@ -99,8 +104,8 @@ function getVehicleCalendarEvents() {
         }
     });
 }
-function showCalendarReminderModal(id) {
-    event.stopPropagation();
+function showCalendarReminderModal(id, e) {
+    e?.stopPropagation();
     $.get(`/Home/ViewCalendarReminder?reminderId=${id}`, function (data) {
         if (isOperationResponse(data)) {
             return;
@@ -117,21 +122,6 @@ function showCalendarReminderModal(id) {
 }
 function hideCalendarReminderModal() {
     $("#reminderRecordCalendarModal").modal('hide');
-}
-function generateReminderItem(id, urgency, description) {
-    if (description.trim() == '') {
-        return;
-    }
-    switch (urgency) {
-        case "VeryUrgent":
-            return `<p class="badge text-wrap bg-danger reminder-calendar-item mb-2" onclick='showCalendarReminderModal(${id})'>${encodeHTMLInput(description)}</p>`;
-        case "PastDue":
-            return `<p class="badge text-wrap bg-secondary reminder-calendar-item mb-2" onclick='showCalendarReminderModal(${id})'>${encodeHTMLInput(description)}</p>`;
-        case "Urgent":
-            return `<p class="badge text-wrap text-bg-warning reminder-calendar-item mb-2" onclick='showCalendarReminderModal(${id})'>${encodeHTMLInput(description)}</p>`;
-        case "NotUrgent":
-            return `<p class="badge text-wrap bg-success reminder-calendar-item mb-2" onclick='showCalendarReminderModal(${id})'>${encodeHTMLInput(description)}</p>`;
-    }
 }
 function markDoneCalendarReminderRecord(reminderRecordId, e) {
     event.stopPropagation();
@@ -167,34 +157,54 @@ function deleteCalendarReminderRecord(reminderRecordId, e) {
         }
     });
 }
+function onwardCalendarDate(date) {
+    return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+}
 function initCalendar() {
-    if (groupedDates.length == 0) {
-        //group dates
-        eventDates.map(x => {
-            var existingIndex = groupedDates.findIndex(y => y.date == x.date);
-            if (existingIndex == -1) {
-                groupedDates.push({ date: x.date, reminders: [`${generateReminderItem(x.id, x.urgency, x.description)}`] });
-            } else if (existingIndex > -1) {
-                groupedDates[existingIndex].reminders.push(`${generateReminderItem(x.id, x.urgency, x.description)}`);
-            }
-        });
+    const pane=document.getElementById('calendar-tab-pane');
+    if(!pane) return;
+    const data=pane.querySelector('#owCalendarDays'), status=pane.querySelector('#owCalendarStatus');
+    const dayPicker=pane.querySelector('#owAgendaDate');
+    if(!data||!status||!dayPicker)return;
+    const counts=JSON.parse(data.textContent || '{}');
+    const groups=Array.from(pane.querySelectorAll('[data-ow-agenda-date]'));
+    const total=Object.values(counts).reduce((a,n)=>a+n,0);
+    const grid=$(pane.querySelector('.reminderCalendarViewContent'));
+    function filter(key) {
+        for(const group of groups)group.hidden=Boolean(key&&group.dataset.owAgendaDate!==key);
+        const count=key ? (counts[key]||0) : total;
+        pane.querySelector('#owCalendarEmpty').hidden=!key||count>0;
+        status.textContent=key?count+' '+(count===1?'reminder':'reminders')+' on '+key:total+' dated '+(total===1?'reminder':'reminders');
     }
-    $(".reminderCalendarViewContent").datepicker({
-        startDate: "+0d",
-        format: getShortDatePattern().pattern,
-        todayHighlight: true,
-        weekStart: getGlobalConfig().firstDayOfWeek,
-        beforeShowDay: function (date) {
-            var reminderDateIndex = groupedDates.findIndex(x => (x.date == date.getTime() || x.date == (date.getTime() - date.getTimezoneOffset() * 60000))); //take into account server timezone offset
-            if (reminderDateIndex > -1) {
-                return {
-                    enabled: true,
-                    classes: 'reminder-exist',
-                    content: `<div class='text-wrap' style='height:20px;'><p>${date.getDate()}</p>${groupedDates[reminderDateIndex].reminders.join('<br>')}</div>`
-                }
-            }
+    grid.datepicker({
+        format:getShortDatePattern().pattern,todayHighlight:true,weekStart:getGlobalConfig().firstDayOfWeek,
+        beforeShowDay(date) {
+            const key=onwardCalendarDate(date), count=counts[key];
+            return count?{classes:'reminder-exist',tooltip:count+' '+(count===1?'reminder':'reminders'),
+                content:'<span class="ow-calendar-dot-day">'+date.getDate()+'<span class="ow-day-count">'+count+'</span></span>'}:undefined;
         }
+    }).on('changeDate', e=>{
+        if(!e.date)return;
+        dayPicker.value=onwardCalendarDate(e.date);filter(dayPicker.value);
     });
+    dayPicker.addEventListener('change',()=>{
+        const key=dayPicker.value;
+        if(key) {
+            const [y,m,d]=key.split('-').map(Number);
+            grid.datepicker('setDate',new Date(y,m-1,d));
+        } else grid.datepicker('clearDates');
+        filter(key);
+    });
+    pane.querySelector('#owCalToday').addEventListener('click',()=>{
+        dayPicker.value=onwardCalendarDate(new Date());
+        dayPicker.dispatchEvent(new Event('change'));
+    });
+    pane.querySelector('#owCalAll').addEventListener('click',()=>{
+        dayPicker.value='';grid.datepicker('clearDates');filter('');
+    });
+    for(const button of pane.querySelectorAll('[data-ow-reminder]'))
+        button.addEventListener('click',e=>showCalendarReminderModal(Number(button.dataset.owReminder),e));
+    filter('');
 }
 function performLogOut() {
     $.post('/Login/LogOut', function (data) {

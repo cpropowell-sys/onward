@@ -188,3 +188,30 @@ body :is(.form-control,.form-select),#desk .desk-tools input{font-size:16px}
 #desk #owReview dl{display:grid;grid-template-columns:4rem minmax(0,1fr);align-items:baseline;gap:0 10px}
 #desk #owReview dl dt,#desk #owReview dl dd{margin:0;padding:9px 0;border-bottom:1px solid var(--ow-line);overflow-wrap:anywhere}
 #desk .desk-stats button{min-height:44px}
+
+/* Onward calendar, settings and templates: flat panels, same action and focus tokens. */
+.ow-calendar-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.ow-calendar-summary>div,.ow-calendar-month,.ow-calendar-agenda,#library-tab-pane .ow-library>section,.ow-preferences{border:1px solid var(--ow-line);border-radius:var(--ow-panel);background:var(--ow-paper);padding:clamp(14px,2vw,22px)}
+.ow-calendar-summary strong,.ow-calendar-summary span{display:block}.ow-calendar-summary strong{font-size:24px}.ow-calendar-summary span{font-size:14px;color:var(--ow-muted)}
+.ow-calendar-workspace{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.ow-calendar-workspace h2,#library-tab-pane .ow-library h2,.ow-preferences h2,.ow-location h2{font-size:20px;margin:0 0 7px}
+#calendar-tab-pane .reminderCalendarViewContent{min-height:0;height:auto;padding:0;margin:12px 0 0;border:0;overflow:auto}
+#calendar-tab-pane .datepicker table{width:100%;table-layout:fixed}#calendar-tab-pane .datepicker table td.day{height:44px;padding:4px}
+.ow-calendar-dot-day{display:flex;justify-content:center;align-items:center;gap:3px}.ow-day-count{font-size:11px;background:var(--ow-tint);color:var(--ow-ink);padding:1px 4px;border-radius:3px}
+.ow-calendar-controls{display:flex;align-items:end;flex-wrap:wrap;gap:8px}.ow-calendar-controls h2{width:100%}.ow-agenda-picker{font-size:14px;flex:1;min-width:min(100%,135px)}
+#calendar-tab-pane :is(button,input),#library-tab-pane :is(button,input,select),.ow-settings-nav button,#owShopForm :is(input,button){min-height:44px}
+.ow-agenda-group{border-top:1px solid var(--ow-line);padding:12px 0;margin-top:12px}.ow-agenda-group[hidden]{display:none}
+.ow-agenda-group h3{font-size:16px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.ow-agenda-group h3 small{color:var(--ow-muted)}
+.ow-agenda-event{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border:1px solid var(--ow-line);border-radius:var(--ow-radius);background:var(--ow-paper);color:var(--ow-ink);padding:8px 10px;margin:6px 0;text-align:left;overflow-wrap:anywhere}
+.ow-agenda-event:hover{background:var(--ow-page)}.ow-urgency{font-size:13px;background:var(--ow-tint);padding:2px 8px;border-radius:5px}
+.ow-settings-nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.ow-settings-nav button{white-space:normal}.ow-preferences>p{color:var(--ow-muted)}
+#owShopForm label{grid-column:1/-1;font-size:14px;font-weight:600}.ow-location form{align-items:end}
+#library-tab-pane .ow-library{max-width:1120px;gap:16px}.ow-template-search{display:flex;gap:8px}.ow-template-search input{min-width:0}.ow-template-search button[hidden]{display:none}
+#owCatalog h3{font-size:14px;font-weight:600;color:var(--ow-muted);margin:12px 0 3px}
+.ow-template-preview{margin-top:12px;border-block:1px solid var(--ow-line);padding:10px 0}.ow-template-preview summary{cursor:pointer}
+#calendar-tab-pane :focus-visible,#library-tab-pane :focus-visible,#settings-tab-pane :focus-visible{outline:2px solid var(--ow-focus);outline-offset:2px}
+@media(max-width:720px){.ow-calendar-workspace,#library-tab-pane .ow-library{grid-template-columns:minmax(0,1fr)}.ow-calendar-month{display:none}#owCatalog{display:block;overflow:visible;padding:0}#owCatalog button{white-space:normal;border:0}#owCatalog h3{display:block}.ow-calendar-summary>div{padding:10px}.ow-calendar-summary span{font-size:13px}}
+
+.ow-demo-out{text-align:right;margin:0 0 8px;font-size:14px}
+.ow-demo-frame{display:block;width:100%;border:0;min-height:880px}
+@media(max-width:760px){.ow-demo-frame{min-height:1280px}}

@@ -24,6 +24,7 @@
     <header class="desk-head">
         <div><h1>Service desk</h1><p>@today.ToString("dddd, MMMM d") · @active.Count active @(active.Count == 1 ? "vehicle" : "vehicles")</p></div>
         <div class="desk-actions">
+            <a class="btn btn-outline-secondary" href="/demo/index.html">Mechanic demo</a>
             @if (config.GetServerAuthEnabled() && User.IsInRole(nameof(UserData.IsRootUser)) &&
                 !StaticHelper.CheckConfigBoolean(pilotSettings, "ONWARD_DISABLE_DRY_RUN")) {
                 <a class="btn btn-outline-secondary" asp-controller="OnwardPilot" asp-action="Index">Automations</a>

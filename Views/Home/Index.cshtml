@@ -26,6 +26,7 @@
             @if (userConfig.ShowCalendar) { <li class="nav-item" role="presentation"><button class="nav-link" id="calendar-tab" data-bs-toggle="tab" data-bs-target="#calendar-tab-pane" type="button" role="tab"><i class="bi bi-calendar-week"></i><span>Calendar</span></button></li> }
             <li class="nav-item" role="presentation"><button class="nav-link" id="library-tab" data-bs-toggle="tab" data-bs-target="#library-tab-pane" type="button" role="tab"><i class="bi bi-layers"></i><span>Templates</span></button></li>
             @if (config.GetServerEnableShopSupplies()) { <li class="nav-item" role="presentation"><button class="nav-link" id="supply-tab" data-bs-toggle="tab" data-bs-target="#supply-tab-pane" type="button" role="tab"><i class="bi bi-box-seam"></i><span>Supplies</span></button></li> }
+            <li class="nav-item" role="presentation"><button class="nav-link" id="demo-tab" data-bs-toggle="tab" data-bs-target="#demo-tab-pane" type="button" role="tab" aria-controls="demo-tab-pane"><i class="bi bi-chat-square-text"></i><span>Follow-up Demo</span></button></li>
             <li class="nav-item" role="presentation"><button class="nav-link" id="settings-tab" data-bs-toggle="tab" data-bs-target="#settings-tab-pane" type="button" role="tab"><i class="bi bi-gear"></i><span>Settings</span></button></li>
         </ul>
         <ul class="nav ow-profile">                    @if (User.IsInRole("CookieAuth") || User.IsInRole("APIAuth"))
@@ -70,20 +71,24 @@
         <div class="tab-pane" id="library-tab-pane" role="tabpanel">
             <header class="ow-heading"><h1>Service templates</h1><p>Choose the work, then set the timing for the vehicle.</p></header>
             <div class="ow-library">
-                <div id="owCatalog"></div>
-                <section class="ow-builder">
+                <section aria-labelledby="ow-template-list-title"><h2 id="ow-template-list-title">Browse templates</h2><label for="owTemplateSearch">Find a service</label><div class="ow-template-search"><input class="form-control" id="owTemplateSearch" type="search" placeholder="Oil, tires, battery…" autocomplete="off"><button type="button" class="btn btn-outline-secondary" id="owTemplateClear" hidden>Clear</button></div><p id="owTemplateCount" role="status"></p><div id="owCatalog"></div></section>
+                <section class="ow-builder" aria-label="Selected template">
                     <h2 id="owTitle"></h2>
                     <h3 class="fs-6 mt-4">Why it matters</h3>
                     <p id="owReason"></p>
                     <label for="owCar">Vehicle</label>
                     <select class="form-select" id="owCar"></select>
-                    <p id="owLibraryHint" role="status"></p>
+                    <p id="owLibraryHint" role="status"></p><details class="ow-template-preview"><summary>Preview sample driver text</summary><p id="owSampleText"></p><small>Sample only. Nothing is sent.</small></details>
                     <button class="btn btn-success" id="owUse" type="button">Set up reminder <i class="bi bi-arrow-right"></i></button>
                     <button class="btn btn-link" type="button" id="owAddCar">Add vehicle</button>
                 </section>
             </div>
         </div>
         <div class="tab-pane" id="supply-tab-pane" role="tabpanel"></div>
+        <div class="tab-pane" id="demo-tab-pane" role="tabpanel" aria-labelledby="demo-tab">
+            <p class="ow-demo-out"><a href="/demo/index.html" target="_blank" rel="noopener noreferrer">Open standalone demo <span class="visually-hidden">(new tab)</span></a></p>
+            <iframe class="ow-demo-frame" id="owDemoFrame" data-src="/demo/index.html?embed=1" title="Onward follow-up demo"></iframe>
+        </div>
         <div class="tab-pane" id="settings-tab-pane" role="tabpanel"></div>
     </div>
 </div>

@@ -514,10 +514,10 @@ function searchTranslations() {
     }
 }
 function loadSettingsPage(pageNumber) {
-    $('[data-page-nav]').removeClass('btn-primary');
+    $('[data-page-nav]').removeClass('btn-primary').attr('aria-pressed','false');
     $('[data-page-nav]').addClass('btn-outline-primary');
     $(`[data-page-nav="${pageNumber}"]`).removeClass('btn-outline-primary');
-    $(`[data-page-nav="${pageNumber}"]`).addClass('btn-primary');
+    $(`[data-page-nav="${pageNumber}"]`).addClass('btn-primary').attr('aria-pressed','true');
     $('[data-page]').hide();
     $(`[data-page="${pageNumber}"]`).show();
     sessionStorage.setItem('settingsSubTab', pageNumber);

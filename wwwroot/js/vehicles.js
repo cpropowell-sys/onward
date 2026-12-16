@@ -1,6 +1,10 @@
 // Onward's vehicle components. Use fixed SVG geometry and text nodes for all record data.
 const OnwardUI = (() => {
     const photoCatalog = [
+        {"make":"ford","model":"explorer","year":2025,"trim":"ST","file":"ford-explorer-2025.webp"},
+        {"make":"toyota","model":"4runner","year":2025,"trim":"TRD Sport","file":"toyota-4runner-2025.webp"},
+        {"make":"hyundai","model":"santafe","year":2024,"trim":"SEL","file":"hyundai-santa-fe-2024.webp"},
+        {"make":"honda","model":"hrv","year":2023,"trim":"Sport","file":"honda-hr-v-2023.webp"},
         {"make":"chevrolet","model":"colorado","year":2024,"trim":"ZR2 Bison","file":"chevrolet-colorado-2024.webp"},
         {"make":"chevrolet","model":"silverado1500","year":2024,"trim":"LT Trail Boss","file":"chevrolet-silverado-1500-2024.webp"},
         {"make":"ford","model":"bronco","year":2023,"trim":"Base","file":"ford-bronco-2023.webp"},

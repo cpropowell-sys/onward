@@ -1,32 +1,66 @@
-﻿@using CarCareTracker.Helper
+@using CarCareTracker.Helper
+@using System.Globalization
+@using System.Text.Json
 @inject IConfigHelper config
 @model List<ReminderRecordViewModel>
 @{
     var userConfig = config.GetUserConfig(User);
-}
-<script>
-    var eventDates = [];
-    var groupedDates = [];
-    @foreach(ReminderRecordViewModel reminderRecord in Model)
+    var dates = Model.Where(r => r.UserMetric != ReminderMetric.Odometer)
+        .OrderBy(r => r.Date).ThenBy(r => r.Description).ToList();
+    var groups = dates.GroupBy(r => r.Date.Date).ToList();
+    var today = DateTime.Today;
+    var overdue = dates.Count(r => r.Date.Date < today);
+    var soon = dates.Count(r => r.Date.Date >= today && r.Date.Date < today.AddDays(7));
+    string Key(DateTime date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    string Urgency(ReminderRecordViewModel row) => row.Urgency.ToString() switch
     {
-        @:eventDates.push({ id: @reminderRecord.Id, date: decodeHTMLEntities('@StaticHelper.GetEpochFromDateTime(reminderRecord.Date)'), description: decodeHTMLEntities('@reminderRecord.Description'), urgency: decodeHTMLEntities('@reminderRecord.Urgency.ToString()') });
-    }
-</script>
-<header class="ow-heading"><h1>Service calendar</h1><p>Reminders by date. Mileage-only targets appear on the service desk.</p></header>
-<div class="d-flex vehicleTabPane">
-    <div class="row vehicleDetailTabContainer">
-        <div class="col-12 reminderCalendarView d-flex flex-column">
-            <div class="reminderCalendarViewContent flex-grow-1">
-            </div>
+        "PastDue" => "Overdue", "VeryUrgent" => "Very urgent", "Urgent" => "Urgent", _ => "Scheduled"
+    };
+}
+<header class="ow-heading"><h1>Service calendar</h1><p>Date-based reminders, including overdue work. Mileage-only reminders are on the Service Desk.</p></header>
+<div class="ow-calendar-summary" aria-label="Calendar summary">
+    <div><strong>@overdue</strong><span>Overdue</span></div>
+    <div><strong>@soon</strong><span>Next 7 days</span></div>
+    <div><strong>@dates.Count</strong><span>All dated reminders</span></div>
+</div>
+<div class="ow-calendar-workspace">
+    <section class="ow-calendar-month" aria-label="Month calendar">
+        <h2>Month view</h2>
+        <p>Choose a day to filter the agenda.</p>
+        <div class="reminderCalendarViewContent"></div>
+    </section>
+    <section class="ow-calendar-agenda" aria-labelledby="ow-agenda-title">
+        <div class="ow-calendar-controls">
+            <h2 id="ow-agenda-title">Agenda</h2>
+            <label class="ow-agenda-picker" for="owAgendaDate">Filter by date<input class="form-control" type="date" id="owAgendaDate"></label>
+            <button type="button" class="btn btn-outline-secondary" id="owCalToday">Today</button>
+            <button type="button" class="btn btn-outline-secondary" id="owCalAll">All dates</button>
         </div>
-    </div>
+        <p id="owCalendarStatus" role="status"></p>
+        <p id="owCalendarEmpty" hidden>No reminders for this date. Choose another day or show all dates.</p>
+        @if (groups.Count == 0) { <p>No dated service reminders yet. Add a reminder with a date from the Service Desk.</p> }
+        @foreach (var group in groups)
+        {
+            <section class="ow-agenda-group" data-ow-agenda-date="@Key(group.Key)">
+                <h3>
+                    @if (group.Key == today) { <span>Today</span> }
+                    else if (group.Key == today.AddDays(1)) { <span>Tomorrow</span> }
+                    else { <span>@group.Key.ToString("dddd")</span> }
+                    <small>@group.Key.ToString("MMM d, yyyy")</small>
+                </h3>
+                @foreach (var reminder in group)
+                {
+                    <button type="button" class="ow-agenda-event" data-ow-reminder="@reminder.Id">
+                        <span>@(string.IsNullOrWhiteSpace(reminder.Description) ? "Service reminder" : reminder.Description)</span>
+                        <span class="ow-urgency" data-urgency="@reminder.Urgency">@Urgency(reminder)</span>
+                    </button>
+                }
+            </section>
+        }
+    </section>
 </div>
 <div class="modal fade" data-bs-focus="false" id="reminderRecordCalendarModal" tabindex="-1" role="dialog" aria-hidden="true" @StaticHelper.GetStaticModalAttribute(userConfig.EnablePersistentDialog)>
-    <div class="modal-dialog modal-lg" role="document">
-        <div class="modal-content" id="reminderRecordCalendarModalContent">
-        </div>
-    </div>
+    <div class="modal-dialog modal-lg" role="document"><div class="modal-content" id="reminderRecordCalendarModalContent"></div></div>
 </div>
-<script>
-    initCalendar();
-</script>
+<script id="owCalendarDays" type="application/json">@Html.Raw(JsonSerializer.Serialize(groups.ToDictionary(g => Key(g.Key), g => g.Count())))</script>
+<script>initCalendar();</script>

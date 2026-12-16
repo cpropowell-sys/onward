@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
+<title>Onward · Mechanic demo</title><meta name="description" content="Try a fictional service reminder from due to booked, without sending anything."><link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<header class="site-head"><a class="wordmark" href="./">Onward</a><a href="/" class="back">Open Service Desk</a></header>
+<main>
+<section class="intro"><p class="notice">Demo data · No texts are sent</p><h1>Pick up where the last visit left off.</h1><p>See what’s due, write the follow-up in the shop owner’s voice, and stop it when the customer books.</p></section>
+<div class="workspace">
+<section class="card" aria-labelledby="sample-vehicle">
+  <div class="photo"><img src="../vehicle-photos/toyota-tacoma-2024.webp" alt="Reference photo of a 2024 Toyota Tacoma TRD Off-Road" width="640" height="440"></div>
+  <div class="vehicle-info"><div class="section-top"><p>Today’s service agenda</p><span id="sample-state" class="pill">Due</span></div>
+  <h2 id="sample-vehicle">2024 Toyota Tacoma</h2><p>Tire rotation · fictional example</p><p>At the last visit, Maya asked what could wait until before her next trip. The shop noted the rotation for follow-up.</p></div>
+</section>
+<section class="card panel" aria-labelledby="step-title">
+  <ol class="steps" aria-label="Demo steps"><li id="step-1" aria-current="step">1. Review</li><li id="step-2">2. Preview</li><li id="step-3">3. Booked</li></ol>
+  <div class="demo-modes" role="group" aria-label="Demo mode">
+    <button type="button" id="mode-quick" aria-pressed="true">Quick reminder</button>
+    <button type="button" id="mode-why" aria-pressed="false">Show me why</button>
+  </div>
+  <h2 id="step-title">Review the service note</h2>
+  <p id="step-context">The service is due. Check what the driver was told before following up.</p>
+  <div id="preview" hidden>
+    <p class="draft-label">Daniel at Sample Auto</p>
+    <div class="draft" id="sample-draft">Hey Maya, it’s Daniel at Sample Auto. We talked about rotating the Tacoma’s tires before your next trip. Rotating them helps the tread wear more evenly. Want me to find a time this week?</div>
+    <details id="why-clip" hidden><summary>Watch the 12-second explainer</summary>
+      <video id="sample-video" controls preload="none" playsinline width="768" height="432" aria-label="Illustrated tire rotation explainer">
+        <source src="tire-rotation.mp4" type="video/mp4">
+      </video>
+      <p>Illustrated example, not inspection footage. Rotation helps tires wear more evenly. Check the owner’s manual for the actual service interval.</p>
+    </details>
+  </div>
+  <div id="suppressed" hidden><p class="suppressed"><strong>Reminder suppressed.</strong> Appointment booked. No follow-up stays in the queue.</p></div>
+  <div class="actions"><button type="button" id="advance">Preview the text</button><button type="button" id="reset" class="quiet" hidden>Reset demo</button></div>
+  <p id="announcement" class="sr-only" role="status"></p>
+</section>
+</div>
+<footer>Vehicle image is a model reference. This demo never reads shop records, books appointments, or sends messages. <a href="../vehicle-photos/credits.html">Photo credit</a></footer>
+</main><script src="demo.js" defer></script></body></html>

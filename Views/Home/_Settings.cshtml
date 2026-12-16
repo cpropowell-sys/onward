@@ -5,20 +5,21 @@
     var userLanguage = Model.UserConfig.UserLanguage;
 }
 
-<header class="ow-heading"><h1>Settings</h1></header>
+<header class="ow-heading"><h1>Settings</h1><p>Booking details, workspace preferences, and shop administration.</p></header>
 <section class="ow-location">
-    <div><h2>Where to book</h2><p>Use this location or booking link for new reminders on this browser.</p></div>
-    <form id="owShopForm"><input type="text" class="form-control" id="owShop" aria-label="Shop address or booking link" placeholder="Address or booking link" maxlength="220"><button class="btn btn-success">Save</button><span role="status"></span></form>
+    <div><h2>Booking details</h2><p>This browser only. Use your shop address or booking link in reminder drafts.</p></div>
+    <form id="owShopForm"><label for="owShop">Address or booking link</label><input type="text" class="form-control" id="owShop" aria-label="Shop address or booking link" placeholder="Address or booking link" maxlength="220"><button type="submit" class="btn btn-success">Save on this browser</button><span role="status"></span></form>
 </section>
-<div class="row ow-preferences">
-<div class="col-12 col-md-6">
-        <div class="d-flex flex-row flex-wrap gap-2 justify-content-between p-2">
-            <div class="col-1 flex-grow-1 text-center break-all d-grid"><a class="btn btn-outline-primary text-truncate" onclick="loadSettingsPage(1)" data-page-nav="1">Display</a></div>
-            <div class="col-1 flex-grow-1 text-center break-all d-grid"><a class="btn btn-outline-primary text-truncate" onclick="loadSettingsPage(2)" data-page-nav="2">@translator.Translate(userLanguage, "Formatting")</a></div>
-            <div class="col-1 flex-grow-1 text-center break-all d-grid"><a class="btn btn-outline-primary text-truncate" onclick="loadSettingsPage(3)" data-page-nav="3">@translator.Translate(userLanguage, "Automation")</a></div>
+<section class="ow-preferences" aria-labelledby="ow-preferences-title">
+<h2 id="ow-preferences-title">Workspace preferences</h2><p>Changes save automatically.</p>
+<div>
+        <div class="ow-settings-nav" aria-label="Settings categories">
+            <div><button type="button" class="btn btn-outline-primary" aria-pressed="false" onclick="loadSettingsPage(1)" data-page-nav="1">Display</button></div>
+            <div><button type="button" class="btn btn-outline-primary" aria-pressed="false" onclick="loadSettingsPage(2)" data-page-nav="2">@translator.Translate(userLanguage, "Formatting")</button></div>
+            <div><button type="button" class="btn btn-outline-primary" aria-pressed="false" onclick="loadSettingsPage(3)" data-page-nav="3">Record defaults</button></div>
             @if (User.IsInRole(nameof(UserData.IsRootUser)))
             {
-                <div class="col-1 flex-grow-1 text-center break-all d-grid"><a class="btn btn-outline-primary text-truncate" onclick="loadSettingsPage(4)" data-page-nav="4">@translator.Translate(userLanguage, "Admin")</a></div>
+                <div><button type="button" class="btn btn-outline-primary" aria-pressed="false" onclick="loadSettingsPage(4)" data-page-nav="4">@translator.Translate(userLanguage, "Admin")</button></div>
             }
         </div>
         <input id="preferredGasUnit" style="display:none;" value="@Model.UserConfig.PreferredGasUnit" />
@@ -119,7 +120,7 @@
                 </div>
             </div>
         </div>
-        <div data-page="3" style="display:none;">
+        <div data-page="3" style="display:none;"><p>These defaults refresh reminders and help fill in records. They don’t send texts.</p>
             <div class="border rounded p-2 bg-secondary-subtle">
                  <div class="form-check form-switch">
                     <input class="form-check-input" onChange="updateSettings()" type="checkbox" role="switch" id="enableAutoReminderRefresh" checked="@Model.UserConfig.EnableAutoReminderRefresh">
@@ -337,7 +338,7 @@
             </div>
         </div>
     </div>
-</div>
+</section>
 <div class="row ow-about">
     <div class="d-flex justify-content-center">
         <h6 class="display-6 mt-2">About Onward</h6>

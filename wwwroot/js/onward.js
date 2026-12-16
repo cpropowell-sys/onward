@@ -33,59 +33,81 @@ function onwardShopSettings() {
         } catch { form.querySelector('span').textContent = 'Browser storage is unavailable.'; }
     };
 }
+function onwardTemplateMatches(query) {
+    const terms=String(query||'').trim().split(/\s+/).map(onwardKey).filter(Boolean);
+    return onwardServices.map(([title,reason],index)=>({title,reason,index,group:onwardCategory(title)}))
+        .filter(item=>terms.every(term=>onwardKey([item.title,item.reason,item.group].join(' ')).includes(term)));
+}
 async function onwardLibrary() {
-    const el = id => document.getElementById(id);
-    const menu = el('owCatalog'), cars = el('owCar'), use = el('owUse'), hint = el('owLibraryHint');
-    menu.replaceChildren();
-    let selected = 0, last = '';
-    onwardServices.forEach(([title,reason],i) => {
-        const group = onwardCategory(title);
-        if (last !== group) {
-            const head = document.createElement('h2');
-            head.textContent = group;
-            menu.append(head);
-            last = group;
+    const el=id=>document.getElementById(id);
+    const menu=el('owCatalog'),cars=el('owCar'),use=el('owUse'),hint=el('owLibraryHint');
+    const search=el('owTemplateSearch'),clear=el('owTemplateClear'),count=el('owTemplateCount');
+    let selected=0;
+    function writePreview() {
+        const template=selected===null?null:onwardServices[selected];
+        el('owTitle').textContent=template?.[0]||'Choose a service';
+        el('owReason').textContent=template?.[1]||'Try another search to find a template.';
+        use.disabled=!cars.value||!template;
+        const display=cars.value?cars.selectedOptions[0].textContent.split(' · ')[0]:'vehicle';
+        const voice=onwardSavedVoice();
+        const owner=onwardLine(voice.owner,45);
+        const greeting=owner?'Hi there, it’s '+owner+' from the shop.':'Hi there,';
+        el('owSampleText').textContent=template
+            ? greeting+' Your '+display+' is coming up on '+template[0].toLowerCase()+'. '+template[1]+' Want me to help find a time?'
+            : 'Select a template for a sample message.';
+    }
+    function render() {
+        const results=onwardTemplateMatches(search.value);
+        if(!results.some(r=>r.index===selected))selected=results[0]?.index??null;
+        clear.hidden=!search.value;
+        menu.replaceChildren();
+        for(const group of ['Fluids','Tires','Ignition','Battery','Other']) {
+            const matches=results.filter(item=>item.group===group);
+            if(!matches.length)continue;
+            const heading=document.createElement('h3');heading.textContent=group;menu.append(heading);
+            for(const item of matches) {
+                const btn=document.createElement('button');btn.type='button';btn.textContent=item.title;
+                btn.setAttribute('aria-pressed',String(selected===item.index));
+                btn.onclick=()=>{
+                    selected=item.index;
+                    menu.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+                    writePreview();
+                };
+                menu.append(btn);
+            }
         }
-        const btn = document.createElement('button');
-        btn.textContent = title;
-        btn.onclick = () => {
-            selected = i;
-            menu.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
-            el('owTitle').textContent = title;
-            el('owReason').textContent = reason;
-        };
-        menu.append(btn);
-    });
-    menu.querySelector('button').click();
+        count.textContent=results.length+' '+(results.length===1?'template':'templates');
+        if(!results.length){const p=document.createElement('p');p.textContent='No matching templates. Try a different service.';menu.append(p)}
+        writePreview();
+    }
+    search.oninput=render;
+    clear.onclick=()=>{search.value='';render();search.focus()};
     cars.replaceChildren(new Option('Choose a vehicle',''));
-    use.disabled = true;
-    hint.textContent = 'Loading vehicles…';
-    const selectedArt = document.createElement('div');
-    selectedArt.className = 'ow-selected-car';
-    cars.parentElement.querySelector('.ow-selected-car')?.remove();
-    cars.before(selectedArt);
-    cars.onchange = () => {
-        use.disabled = !cars.value;
-        const record = cars.selectedOptions[0]?.dataset;
-        OnwardUI.preview(selectedArt,record?.make,record?.model);
+    hint.textContent='Loading vehicles…';
+    const selectedArt=document.createElement('div');selectedArt.className='ow-selected-car';
+    cars.parentElement.querySelector('.ow-selected-car')?.remove();cars.before(selectedArt);
+    cars.onchange=()=>{
+        const record=cars.selectedOptions[0]?.dataset;
+        OnwardUI.preview(selectedArt,record?.make,record?.model,record?.year,record?.trim);
+        writePreview();
     };
-    use.onclick = () => {
-        if (cars.value) location.assign('/Vehicle/Index?vehicleId='+encodeURIComponent(cars.value)+'&tab=reminder&action=new-reminder&template='+selected);
+    use.onclick=()=>{
+        if(cars.value&&selected!==null) location.assign('/Vehicle/Index?vehicleId='+encodeURIComponent(cars.value)+'&tab=reminder&action=new-reminder&template='+selected);
     };
-    el('owAddCar').onclick = () => { document.getElementById('garage-tab').click(); showAddVehicleModal(); };
+    el('owAddCar').onclick=()=>{document.getElementById('garage-tab').click();showAddVehicleModal()};
+    render();
     try {
-        const res = await fetch('/Home/ServiceVehicles');
-        if (!res.ok) throw Error();
-        const vehicles = await res.json();
-        cars.length = 1;
-        for (const v of vehicles) {
-            const option = new Option(v.name ?? v.Name,v.id ?? v.Id);
-            option.dataset.make = v.make ?? v.Make ?? '';
-            option.dataset.model = v.model ?? v.Model ?? '';
+        const res=await fetch('/Home/ServiceVehicles');
+        if(!res.ok)throw Error();
+        const vehicles=await res.json();
+        if(cars.previousElementSibling!==selectedArt)return;
+        for(const v of vehicles) {
+            const option=new Option(v.name??v.Name,v.id??v.Id);
+            Object.assign(option.dataset,{make:v.make??v.Make??'',model:v.model??v.Model??'',year:v.year??v.Year??'',trim:v.trim??v.Trim??''});
             cars.add(option);
         }
-        hint.textContent = vehicles.length ? 'Confirm the service interval before saving.' : 'Add a vehicle to use this template.';
-    } catch { hint.textContent = 'Couldn’t load vehicles. Reopen Templates to retry.'; }
+        hint.textContent=vehicles.length?'Confirm the service interval before saving.':'Add a vehicle to use this template.';
+    } catch { if(cars.previousElementSibling===selectedArt)hint.textContent='Couldn’t load vehicles. Reopen Templates to retry.'; }
 }
 const onwardVoiceKey = 'onward.shop.voice.v1';
 let onwardSessionVoice = {owner:'',tone:'warm',opening:'',videos:{}};
