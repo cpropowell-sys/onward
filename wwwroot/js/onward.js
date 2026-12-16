@@ -1,0 +1,234 @@
+const onwardServices = [
+        ['Engine oil change', 'Fresh oil helps protect moving engine parts from wear.'],
+        ['Coolant check', 'Checking coolant level and condition helps identify overheating risks.'],
+        ['Brake fluid check', 'Brake fluid absorbs moisture over time. A test helps determine when it needs changing.'],
+        ['Transmission fluid check', 'A fluid check can reveal leaks or signs of wear.'],
+        ['Tire rotation', 'Rotation helps tires wear more evenly.'],
+        ['Tire tread check', 'A tread check can reveal uneven wear and reduced grip in rain.'],
+        ['Spark plug service', 'Worn spark plugs can cause rough starts or misfires.'],
+        ['Ignition system check', 'Checking plugs and coils can help explain rough running.'],
+        ['Battery and charging test', 'Testing can catch a weak battery or charging problem before a missed start.']
+    ];
+const onwardKey = text => String(text || '').normalize('NFD').toLowerCase().replace(/[\u0300-\u036f\s._-]/g,'');
+function onwardCategory(s) {
+    if (/tires?|tyres?|tread|wheel/i.test(s)) return 'Tires';
+    if (/battery|batteries|charging|alternator/i.test(s)) return 'Battery';
+    if (/ignition|spark|coil/i.test(s)) return 'Ignition';
+    if (/oil|coolant|fluid|antifreeze/i.test(s)) return 'Fluids';
+    return 'Other';
+}
+function onwardLocation() {
+    try { return localStorage.getItem('onward.shop') || ''; } catch { return ''; }
+}
+function onwardShopSettings() {
+    const form = document.getElementById('owShopForm');
+    if (!form) return;
+    const input = form.querySelector('input');
+    input.value = onwardLocation();
+    form.onsubmit = e => {
+        e.preventDefault();
+        try {
+            localStorage.setItem('onward.shop',input.value.trim());
+            form.querySelector('span').textContent = 'Saved on this browser.';
+        } catch { form.querySelector('span').textContent = 'Browser storage is unavailable.'; }
+    };
+}
+async function onwardLibrary() {
+    const el = id => document.getElementById(id);
+    const menu = el('owCatalog'), cars = el('owCar'), use = el('owUse'), hint = el('owLibraryHint');
+    menu.replaceChildren();
+    let selected = 0, last = '';
+    onwardServices.forEach(([title,reason],i) => {
+        const group = onwardCategory(title);
+        if (last !== group) {
+            const head = document.createElement('h2');
+            head.textContent = group;
+            menu.append(head);
+            last = group;
+        }
+        const btn = document.createElement('button');
+        btn.textContent = title;
+        btn.onclick = () => {
+            selected = i;
+            menu.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+            el('owTitle').textContent = title;
+            el('owReason').textContent = reason;
+        };
+        menu.append(btn);
+    });
+    menu.querySelector('button').click();
+    cars.replaceChildren(new Option('Choose a vehicle',''));
+    use.disabled = true;
+    hint.textContent = 'Loading vehicles…';
+    cars.onchange = () => use.disabled = !cars.value;
+    use.onclick = () => {
+        if (cars.value) location.assign('/Vehicle/Index?vehicleId='+encodeURIComponent(cars.value)+'&tab=reminder&action=new-reminder&template='+selected);
+    };
+    el('owAddCar').onclick = () => { document.getElementById('garage-tab').click(); showAddVehicleModal(); };
+    try {
+        const res = await fetch('/Home/ServiceVehicles');
+        if (!res.ok) throw Error();
+        const vehicles = await res.json();
+        cars.length = 1;
+        for (const v of vehicles) cars.add(new Option(v.name ?? v.Name,v.id ?? v.Id));
+        hint.textContent = vehicles.length ? 'Confirm the service interval before saving.' : 'Add a vehicle to use this template.';
+    } catch { hint.textContent = 'Couldn’t load vehicles. Reopen Templates to retry.'; }
+}
+function onwardReview(d) {
+    const el = id => document.getElementById(id);
+    const where = d.where || onwardLocation(), why = d.why || onwardServices.find(([t])=>t===d.work)?.[1];
+    el('owReviewTitle').textContent = d.work;
+    el('owVehicle').textContent = d.name;
+    el('owWhen').textContent = d.time;
+    el('owWhere').textContent = where || 'Add your shop location in Settings';
+    el('owWhy').textContent = why || 'Add a Why: line to the reminder notes';
+    el('owEdit').href = d.edit;
+    const copy = el('owCopy'), msg = el('owDraft'), note = el('owFeedback');
+    copy.disabled = !where || !why || !d.time;
+    msg.value = copy.disabled ? '' : [d.name + ' · ' + d.work, 'When: ' + d.time, 'Where: ' + where, 'Why: ' + why].join('\n\n');
+    note.textContent = copy.disabled ? 'Complete the missing details before copying.' : 'Review before sharing. Copying does not send a message.';
+    copy.onclick = async () => {
+        try { await navigator.clipboard.writeText(msg.value); note.textContent = 'Copied. Paste into your text or email app.'; }
+        catch { msg.select(); note.textContent = 'Use Copy on the selected text.'; }
+    };
+    el('owReview').showModal();
+}
+
+const onwardCommon = {
+    Honda:'Accord|Civic|CR-V|HR-V|Pilot|Odyssey|Ridgeline|Fit|Passport',
+    Toyota:'Camry|Corolla|Prius|RAV4|Tacoma|Tundra|Highlander|4Runner|Sienna|Sequoia',
+    Ford:'F-150|F-250|F-350|Mustang|Explorer|Escape|Expedition|Transit|Ranger|Bronco|Maverick',
+    Chevrolet:'Silverado 1500|Silverado 2500|Malibu|Colorado|Tahoe|Suburban|Equinox|Camaro|Corvette',
+    Nissan:'Altima|Sentra|Maxima|Frontier|Titan|Rogue|Pathfinder|Versa|Leaf',
+    Jeep:'Wrangler|Grand Cherokee|Cherokee|Gladiator|Compass',
+    Hyundai:'Sonata|Elantra|Tucson|Santa Fe|Kona|Palisade',
+    Kia:'Optima|Soul|Sportage|Sorento|Telluride|Forte',
+    Subaru:'Outback|Forester|Impreza|Crosstrek|WRX|Legacy',
+    Lexus:'RX 350|ES 350|IS 250|GX 460|RX 450h',
+    Tesla:'Model 3|Model Y|Model S|Model X|Cybertruck',
+    GMC:'Sierra 1500|Yukon|Canyon|Acadia|Terrain',
+    Ram:'1500|2500|3500|ProMaster', Dodge:'Charger|Challenger|Durango|Grand Caravan|Ram 1500',
+    Mazda:'Mazda3|Mazda6|CX-5|CX-30|MX-5', Volkswagen:'Golf|Jetta|Passat|Tiguan|Atlas'
+};
+const onwardMakes = [...Object.keys(onwardCommon),...'Acura|Alfa Romeo|Aston Martin|Audi|Bentley|BMW|Buick|Cadillac|Chrysler|Daewoo|Ferrari|Fiat|Genesis|Hummer|Infiniti|Isuzu|Jaguar|Lamborghini|Land Rover|Lincoln|Lucid|Maserati|Mercedes-Benz|Mercury|MINI|Mitsubishi|Oldsmobile|Polestar|Pontiac|Porsche|Rivian|Saab|Saturn|Scion|Smart|Suzuki|Volvo'.split('|')];
+const onwardModels = new Map();
+function onwardMatches(list, query) {
+    const key = onwardKey(query);
+    const words = query.trim().split(/\s+/).map(onwardKey);
+    const alias = {vw:'Volkswagen',chevy:'Chevrolet',benz:'Mercedes-Benz',mercedes:'Mercedes-Benz'};
+    return list.filter(x=>onwardKey(x).includes(key) || words.every(w=>onwardKey(x).includes(w)) || alias[key]===x)
+        .sort((a,b)=>Number(onwardKey(b).startsWith(key))-Number(onwardKey(a).startsWith(key)));
+}
+function onwardCombo(input, options) {
+    const wrap = document.createElement('div'), list = document.createElement('div'), arrow = document.createElement('button');
+    wrap.className='ow-combo';
+    input.before(wrap);
+    wrap.append(input,arrow,list);
+    arrow.type='button';
+    arrow.setAttribute('aria-label','Show '+input.id.slice(5)+' options');
+    arrow.innerHTML='<i class="bi bi-chevron-down"></i>';
+    list.className='ow-options';
+    list.id=input.id+'-list';
+    list.hidden=true;
+    list.setAttribute('role','listbox');
+    input.setAttribute('role','combobox');
+    input.setAttribute('aria-controls',list.id);
+    input.setAttribute('aria-autocomplete','list');
+    let current=-1;
+    function hide() {
+        list.hidden=true;
+        current=-1;
+        input.setAttribute('aria-expanded','false');
+        input.removeAttribute('aria-activedescendant');
+    }
+    function select(text) {
+        input.value=text;
+        input.dispatchEvent(new Event('input',{bubbles:true}));
+        input.dispatchEvent(new Event('change',{bubbles:true}));
+        hide();
+    }
+    function show(all=false) {
+        const matches=onwardMatches(options(),all?'':input.value);
+        current=-1;
+        list.replaceChildren();
+        input.removeAttribute('aria-activedescendant');
+        matches.forEach((text,i)=>{
+            const item=document.createElement('div');
+            item.id=list.id+'-'+i;
+            item.setAttribute('role','option');
+            item.textContent=text;
+            item.onmousedown=e=>e.preventDefault();
+            item.onclick=()=>select(text);
+            list.append(item);
+        });
+        if (!matches.length) list.textContent='No suggestions. You can type your own.';
+        list.hidden=false;
+        list.scrollTop=0;
+        input.setAttribute('aria-expanded','true');
+    }
+    hide();
+    input.addEventListener('input',()=>show());
+    input.addEventListener('click',()=>show(true));
+    input.addEventListener('focus',()=>{ if (!input.value) show(true); });
+    arrow.onmousedown=e=>e.preventDefault();
+    arrow.onclick=()=>{const closed=list.hidden;input.focus();if(closed)show(true);else hide();};
+    input.addEventListener('blur',()=>setTimeout(hide,160));
+    input.addEventListener('keydown',e=>{
+        if (e.ctrlKey || e.metaKey) return;
+        if(e.key==='Escape' && !list.hidden){ e.stopPropagation();hide();return; }
+        if(e.key==='Enter' && !list.hidden){e.preventDefault();if(current>=0)select(list.children[current].textContent);else hide();return;}
+        if(!['ArrowDown','ArrowUp'].includes(e.key))return;
+        e.preventDefault();
+        if(list.hidden)show(true);
+        const items=Array.from(list.children);
+        if(!items.length)return;
+        current=(current+(e.key==='ArrowDown'?1:current===-1?0:-1)+items.length)%items.length;
+        items.forEach((item,i)=>item.setAttribute('aria-selected',String(i===current)));
+        items[current].scrollIntoView({block:'nearest'});
+        input.setAttribute('aria-activedescendant',items[current].id);
+    });
+    return ()=>{if(!list.hidden)show();};
+}
+function onwardIntake(modal) {
+    const year=modal.querySelector('#inputYear'),make=modal.querySelector('#inputMake'),model=modal.querySelector('#inputModel');
+    if(!year || !make || !model || year.closest('.ow-combo'))return;
+    const extra=modal.querySelector('.ow-advanced');
+    if (extra && extra.querySelector('input:checked')) extra.open=true;
+    const hint=modal.querySelector('#owModelHint');
+    const latest=new Date().getFullYear()+1;
+    onwardCombo(year,()=>Array.from({length:latest-1899},(_,i)=>String(latest-i)));
+    onwardCombo(make,()=>onwardMakes);
+    const brand=()=>onwardMakes.find(m=>onwardKey(m)===onwardKey(make.value));
+    const key=()=>brand()+'|'+year.value;
+    const refresh=onwardCombo(model,()=>onwardModels.get(key()) || onwardCommon[brand()]?.split('|') || []);
+    let timer, request;
+    function update() {
+        clearTimeout(timer);
+        request?.abort();
+        refresh();
+        const manufacturer=brand(), target=key(), y=Number(year.value);
+        hint.textContent='Suggestions only. You can type any model.';
+        if(!manufacturer || !Number.isInteger(y) || y<1981 || y>latest)return;
+        if(onwardModels.has(target)){hint.textContent='Suggestions for '+y+' '+manufacturer;return;}
+        timer=setTimeout(async()=>{
+            request=new AbortController();
+            const cancel=request;
+            const timeout=setTimeout(()=>cancel.abort(),5000);
+            try {
+                const res=await fetch('https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMakeYear/make/'+encodeURIComponent(manufacturer)+'/modelyear/'+y+'?format=json',{signal:cancel.signal,referrerPolicy:'no-referrer'});
+                if(!res.ok)throw Error();
+                const models=Array.from(new Set((await res.json()).Results.map(r=>r.Model_Name).filter(Boolean))).sort();
+                if(models.length && key()===target){
+                    onwardModels.set(target,models);
+                    hint.textContent='Suggestions for '+y+' '+manufacturer+' from NHTSA';
+                    refresh();
+                }
+            } catch { /* Keep local suggestions and manual entry available. */ }
+            finally {clearTimeout(timeout);}
+        },350);
+    }
+    year.addEventListener('input',update);
+    make.addEventListener('input',update);
+    update();
+}
+document.addEventListener('show.bs.modal',event=>onwardIntake(event.target));

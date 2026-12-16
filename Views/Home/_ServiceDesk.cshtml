@@ -32,9 +32,9 @@
     @if (active.Count == 0) {
         <div class="desk-welcome">
             <div>
-                <h2>Start with a vehicle</h2>
-                <p>Add the year, make and model. Include the plate so you can find the right car the next time the driver calls.</p>
-                <button type="button" onclick="showAddVehicleModal()">Add a vehicle <i class="bi bi-arrow-right"></i></button>
+                <h2>Plan the next visit</h2>
+                <p>Give drivers a date, a place to go and a reason to come back before something breaks.</p>
+                <button type="button" onclick="document.getElementById('library-tab').click()">Explore templates <i class="bi bi-arrow-right"></i></button>
             </div>
             <img src="/defaults/desk-truck.svg" alt="" width="420" height="220">
         </div>
@@ -46,15 +46,15 @@
         </div>
     } else {
         <div class="desk-stats" aria-label="Filter service queue">
-            <button data-filter="all" aria-pressed="true">All vehicles<strong>@active.Count</strong></button>
-            @foreach (var k in new [] {0, 1, 3}) {
+            <button data-filter="all" aria-pressed="true">All work<strong>@queue.Count</strong></button>
+            @foreach (var k in new [] {0, 1, 2, 3}) {
                 <button data-filter="@k" aria-pressed="false"><span class="desk-dot dot-@k"></span>@(labels[k])<strong>@queue.Count(x => x.Priority == k)</strong></button>
             }
         </div>
         <section class="desk-list">
             <div class="desk-tools">
                 <div><h2>Service queue</h2><p id="deskCount" role="status"></p></div>
-                <label><i class="bi bi-search"></i><input id="deskSearch" type="search" aria-label="Find a vehicle or service" placeholder="Search plate, vehicle, tag or service"></label>
+                <select class="form-select ow-category" aria-label="Service type"><option value="">All services</option><option>Fluids</option><option>Tires</option><option>Ignition</option><option>Battery</option><option>Other</option></select><label><i class="bi bi-search"></i><input id="deskSearch" type="search" aria-label="Find a vehicle or service" placeholder="Search plate, vehicle, tag or service"></label>
             </div>
             <div class="desk-columns" aria-hidden="true"><span>Vehicle</span><span>Service &amp; target</span><span>Status</span><span>Actions</span></div>
             @foreach (var job in queue) {
@@ -67,18 +67,37 @@
                 var target = new List<string>();
                 if (r != null && r.UserMetric != ReminderMetric.Odometer) target.Add(r.Date.ToString("MMM d, yyyy"));
                 if (r != null && r.UserMetric != ReminderMetric.Date) target.Add($"{r.Mileage:N0} {unit}");
-                <article class="desk-job" data-priority="@job.Priority" data-vehicle="@v.Id" data-find="@name @id @v.LicensePlate @(string.Join(" ", v.Tags)) @(r?.Description)">
+                var lines = (r?.Notes ?? "").Split('\n');
+                string DriverLine(string prefix) => lines.FirstOrDefault(line => line.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))?.Substring(prefix.Length).Trim() ?? "";
+                var whereText = DriverLine("Where:");
+                var whyText = DriverLine("Why:");
+                var whenText = string.Join(" or ", target) + (target.Count == 2 ? ", whichever comes first" : "");
+                var editUrl = r == null ? reminderUrl : reminderUrl + "&id=" + r.Id;
+                <article class="desk-job" data-name="@name" data-work="@(r?.Description)" data-time="@whenText" data-why="@whyText" data-where="@whereText" data-edit="@editUrl" data-priority="@job.Priority" data-vehicle="@v.Id" data-find="@name @id @v.LicensePlate @(string.Join(" ", v.Tags)) @(r?.Description)">
                     <div><a href="/Vehicle/Index?vehicleId=@v.Id">@name</a><small>@id @(v.LastReportedMileage > 0 ? $" · {v.LastReportedMileage:N0} {unit}" : "")</small></div>
                     <div><strong>@(r?.Description ?? "Set up a follow-up")</strong><small>@(target.Count == 0 ? "No target yet" : string.Join(" or ", target))</small></div>
                     <span class="desk-pill pill-@job.Priority">@(labels[job.Priority])</span>
                     <div class="desk-links">
                         <a href="/Vehicle/Index?vehicleId=@v.Id&amp;tab=servicerecord">Service history</a>
-                        <a class="desk-remind" href="@reminderUrl">@(r == null ? "+ Reminder" : "Reminders")</a>
+                        @if (r == null) {
+                            <a class="desk-remind" href="@reminderUrl">+ Reminder</a>
+                        } else {
+                            <button type="button" class="desk-remind ow-review">Review <i class="bi bi-chevron-right"></i></button>
+                        }
                     </div>
                 </article>
             }
             <div id="deskEmpty" hidden><p>No matches in this view.</p><button type="button">Show all vehicles</button></div>
         </section>
+        <dialog id="owReview" aria-labelledby="owReviewTitle">
+            <div class="ow-review-head"><span id="owVehicle"></span><button type="button" onclick="this.closest('dialog').close()" aria-label="Close"><i class="bi bi-x-lg"></i></button></div>
+            <h2 id="owReviewTitle"></h2>
+            <dl><dt>When</dt><dd id="owWhen"></dd><dt>Where</dt><dd id="owWhere"></dd><dt>Why</dt><dd id="owWhy"></dd></dl>
+            <label for="owDraft">Driver message</label>
+            <textarea id="owDraft" class="form-control" readonly rows="7"></textarea>
+            <p id="owFeedback" role="status"></p>
+            <div class="ow-buttons"><a class="btn btn-outline-secondary" id="owEdit">Edit reminder</a><button class="desk-primary" id="owCopy" type="button">Copy message</button></div>
+        </dialog>
     }
     </div>
 </section>

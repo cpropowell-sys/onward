@@ -166,6 +166,8 @@
         }
     </script>
     @await RenderSectionAsync("Scripts", required: false)
+    <link rel="stylesheet" href="~/css/onward.css" asp-append-version="true" />
+    <script src="~/js/onward.js" asp-append-version="true"></script>
 </head>
 <body>
     @await RenderSectionAsync("Nav", required: false)

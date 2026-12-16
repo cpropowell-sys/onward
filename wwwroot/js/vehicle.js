@@ -188,9 +188,11 @@ function getVehicleReminders(vehicleId) {
             $("#reminder-tab-pane").html(data);
             const url = new URL(window.location.href);
             if (url.searchParams.get("action") === "new-reminder") {
+                const chosenTemplate = url.searchParams.get("template");
+                url.searchParams.delete("template");
                 url.searchParams.delete("action");
                 history.replaceState(history.state, "", url);
-                showAddReminderModal();
+                showAddReminderModal(undefined, chosenTemplate);
             }
             restoreScrollPosition();
             getVehicleHaveImportantReminders(vehicleId);
@@ -250,7 +252,7 @@ function deleteVehicle(vehicleId) {
         }
     });
 }
-function showAddReminderModal(reminderModalInput) {
+function showAddReminderModal(reminderModalInput, preset) {
     if (reminderModalInput != undefined) {
         reminderModalInput['createdFromRecord'] = true;
         reminderModalInput['vehicleId'] = GetVehicleId().vehicleId;
@@ -265,7 +267,7 @@ function showAddReminderModal(reminderModalInput) {
         let blankReminderModal = { vehicleId: GetVehicleId().vehicleId };
         $.post('/Vehicle/GetAddReminderRecordPartialView', { reminderModel: blankReminderModal }, function (data) {
             $("#reminderRecordModalContent").html(data);
-            addOnwardTemplates();
+            addOnwardTemplates(preset);
             mountDriverMessage();
             initDatePicker($('#reminderDate'), true);
             initTagSelector($("#reminderRecordTag"));
@@ -912,23 +914,13 @@ function setLastOdometer(mileageInputId) {
     });
 }
 // Only mount on a new, blank reminder. Leave edits and service history intact.
-function addOnwardTemplates() {
+function addOnwardTemplates(preset) {
     const modal = document.getElementById('reminderRecordModalContent');
     const description = modal.querySelector('#reminderDescription');
     const notes = modal.querySelector('#reminderNotes');
     if (!description || !notes || modal.querySelector('#onwardService')) return;
 
-    const services = [
-        ['Engine oil change', 'Fresh oil helps protect moving engine parts from wear.'],
-        ['Coolant check', 'Checking coolant level and condition helps identify overheating risks.'],
-        ['Brake fluid check', 'Brake fluid absorbs moisture over time. A test helps determine when it needs changing.'],
-        ['Transmission fluid check', 'A fluid check can reveal leaks or signs of wear.'],
-        ['Tire rotation', 'Rotation helps tires wear more evenly.'],
-        ['Tire tread check', 'A tread check can reveal uneven wear and reduced grip in rain.'],
-        ['Spark plug service', 'Worn spark plugs can cause rough starts or misfires.'],
-        ['Ignition system check', 'Checking plugs and coils can help explain rough running.'],
-        ['Battery and charging test', 'Testing can catch a weak battery or charging problem before a missed start.']
-    ];
+    const services = onwardServices;
     const panel = document.createElement('div');
     panel.className = 'border rounded p-3 mb-3';
     panel.innerHTML = `
@@ -941,6 +933,7 @@ function addOnwardTemplates() {
     const select = panel.querySelector('select');
     const apply = panel.querySelector('button');
     const preview = panel.querySelector('p');
+    panel.querySelector('input').value = onwardLocation();
     services.forEach(([title], i) => select.add(new Option(title, String(i))));
     select.onchange = () => {
         apply.disabled = !select.value;
@@ -958,9 +951,14 @@ function addOnwardTemplates() {
             field.dispatchEvent(new Event('input', { bubbles: true }));
             field.dispatchEvent(new Event('change', { bubbles: true }));
         }
-        preview.textContent = 'Set the timing below, then open Preview driver reminder.';
+        preview.textContent = 'Set the timing below and review the driver message.';
     };
     (modal.querySelector('.modal-body') || modal).prepend(panel);
+    if (preset && services[preset] && /^\d+$/.test(preset)) {
+        select.value = preset;
+        select.onchange();
+        apply.click();
+    }
 }
 
 function onwardMessage(service, notes, metric, date, reading, unit) {
@@ -988,6 +986,7 @@ function mountDriverMessage() {
     if (!modal || modal.querySelector('#onwardDriver')) return;
     const box = document.createElement('details');
     box.id = 'onwardDriver';
+    box.open = true;
     box.className = 'border rounded p-3 mt-3';
     box.innerHTML = `
         <summary class="fw-semibold">Preview driver reminder</summary>
@@ -1006,6 +1005,7 @@ function mountDriverMessage() {
         button.disabled = !message.value;
         status.textContent = message.value ? '' : 'Set the service and timing, then add Why: and Where: lines to the notes.';
     }
+    refresh();
     box.ontoggle = () => { if (box.open) refresh(); };
     button.onclick = async () => {
         refresh();

@@ -19,16 +19,16 @@
         <div class="row mt-2">
             <div class="d-flex lubelogger-navbar">
                 <div class="me-2" style="cursor:pointer;" onclick="returnToGarage()">
-                    <img src="@config.GetSmallLogoUrl()" class="lubelogger-logo" />
+                    <img src="/defaults/onward-mark.svg" alt="Service desk" class="lubelogger-logo" />
                 </div>
-                <span class="text-truncate lead">@translator.Translate(userLanguage, "Admin Panel")</span>
+                <span class="text-truncate lead">Shop administration</span>
             </div>
         </div>
         <hr />
     </div>
 }
 @model AdminViewModel
-<div class="container">
+<div class="container ow-admin">
     <div class="row">
         <div class="col-12">
             <div class="row">

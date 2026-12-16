@@ -66,6 +66,17 @@ namespace CarCareTracker.Controllers
         {
             return View();
         }
+        [HttpGet]
+        public IActionResult ServiceVehicles()
+        {
+            var vehicles = _dataAccess.GetVehicles();
+            if (!User.IsInRole(nameof(UserData.IsRootUser)))
+                vehicles = _userLogic.FilterUserVehicles(vehicles, GetUserID());
+            return Json(vehicles.Where(v => string.IsNullOrWhiteSpace(v.SoldDate))
+                .Select(v => new { id = v.Id, name = $"{v.Year} {v.Make} {v.Model} · {StaticHelper.GetVehicleIdentifier(v)}" })
+                .OrderBy(v => v.name));
+        }
+
         public IActionResult Garage()
         {
             var vehiclesStored = _dataAccess.GetVehicles();

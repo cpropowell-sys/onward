@@ -17,17 +17,19 @@ function initOnwardDesk() {
     const search = desk.querySelector('#deskSearch');
     if (!search) return;
     const filters = desk.querySelectorAll('[data-filter]');
-    const normalize = value => value.toLowerCase().replace(/[\s-]+/g, '');
+    const category = desk.querySelector('.ow-category');
+    category.onchange = () => update();
+    const normalize = onwardKey;
     const jobs = Array.from(desk.querySelectorAll('.desk-job'), row => ({
-        row, key: normalize(row.dataset.find), priority: row.dataset.priority
+        row, category: onwardCategory(row.dataset.work), key: normalize(row.dataset.find + ' ' + onwardCategory(row.dataset.work)), priority: row.dataset.priority
     }));
     let priority = 'all';
     function update() {
-        const query = normalize(search.value);
+        const words = search.value.split(/\s+/).map(normalize);
         const cars = new Set();
         let reminders = 0;
         for (const job of jobs) {
-            const match = (priority === 'all' || priority === job.priority) && job.key.includes(query);
+            const match = (priority === 'all' || priority === job.priority) && (!category.value || category.value === job.category) && words.every(word => job.key.includes(word));
             job.row.hidden = !match;
             if (match) {
                 cars.add(job.row.dataset.vehicle);
@@ -39,7 +41,8 @@ function initOnwardDesk() {
         desk.querySelector('#deskEmpty').hidden = cars.size > 0;
     }
     filters.forEach(btn => btn.onclick = () => { priority = btn.dataset.filter; update(); });
+    desk.querySelectorAll('.ow-review').forEach(btn => btn.onclick = () => onwardReview(btn.closest('.desk-job').dataset));
     search.oninput = update;
-    desk.querySelector('#deskEmpty button').onclick = () => { search.value = ''; priority = 'all'; update(); search.focus(); };
+    desk.querySelector('#deskEmpty button').onclick = () => { search.value = ''; category.value = ''; priority = 'all'; update(); search.focus(); };
     update();
 }

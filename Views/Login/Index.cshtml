@@ -13,18 +13,18 @@
 @section Scripts {
     <script src="~/js/login.js" asp-append-version="true"></script>
 }
-<div class="no-top-pad container d-flex align-items-center justify-content-center" style="height:100dvh">
-    <div class="border rounded shadow p-5">
-        <div style="max-width:204px;">
-            <img src="@config.GetLogoUrl()" class="lubelogger-logo" />
+<div class="ow-login no-top-pad container d-flex align-items-center justify-content-center" style="min-height:100dvh">
+    <div class="ow-signin">
+        <div>
+            <img src="/defaults/onward.svg" width="142" alt="Onward" /><h1>Sign in to your shop</h1>
             <div class="form-group">
                 <label for="inputUserName">@translator.Translate(userLanguage, "Username")</label>
-                <input type="text" id="inputUserName" class="form-control">
+                <input type="text" id="inputUserName" autocomplete="username" class="form-control">
             </div>
             <div class="form-group">
                 <label for="inputUserPassword">@translator.Translate(userLanguage, "Password")</label> 
                 <div class="input-group">
-                    <input type="password" id="inputUserPassword" onkeyup="callBackOnEnter(event, performLogin)" class="form-control">
+                    <input type="password" id="inputUserPassword" autocomplete="current-password" onkeyup="callBackOnEnter(event, performLogin)" class="form-control">
                     <div class="input-group-text">
                         <button type="button" class="btn btn-sm text-secondary password-visible-button" onclick="togglePasswordVisibility(this)"><i class="bi bi-eye"></i></button>
                     </div>

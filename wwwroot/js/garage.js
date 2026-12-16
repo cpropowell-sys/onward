@@ -25,6 +25,7 @@ function loadGarage() {
 function loadSettings() {
     $.get('/Home/Settings', function (data) {
         $("#settings-tab-pane").html(data);
+        onwardShopSettings();
     });
 }
 function getVehicleSupplyRecords() {
@@ -41,6 +42,9 @@ function GetVehicleId() {
 function bindTabEvent() {
     $('button[data-bs-toggle="tab"]').on('show.bs.tab', function (e) {
         switch (e.target.id) {
+            case "library-tab":
+                onwardLibrary();
+                break;
             case "garage-tab":
                 loadGarage();
                 break;

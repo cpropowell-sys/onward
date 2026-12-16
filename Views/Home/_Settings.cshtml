@@ -5,14 +5,15 @@
     var userLanguage = Model.UserConfig.UserLanguage;
 }
 
-<div class="row">
-    <div class="d-flex justify-content-center">
-        <h6 class="display-6 mt-2">@translator.Translate(userLanguage, "Settings")</h6>
-    </div>
-    <hr />
-    <div class="col-12 col-md-6">
+<header class="ow-heading"><h1>Settings</h1></header>
+<section class="ow-location">
+    <div><h2>Where to book</h2><p>Use this location or booking link for new reminders on this browser.</p></div>
+    <form id="owShopForm"><input type="text" class="form-control" id="owShop" aria-label="Shop address or booking link" placeholder="Address or booking link" maxlength="220"><button class="btn btn-success">Save</button><span role="status"></span></form>
+</section>
+<div class="row ow-preferences">
+<div class="col-12 col-md-6">
         <div class="d-flex flex-row flex-wrap gap-2 justify-content-between p-2">
-            <div class="col-1 flex-grow-1 text-center break-all d-grid"><a class="btn btn-outline-primary text-truncate" onclick="loadSettingsPage(1)" data-page-nav="1">@translator.Translate(userLanguage, "UI")</a></div>
+            <div class="col-1 flex-grow-1 text-center break-all d-grid"><a class="btn btn-outline-primary text-truncate" onclick="loadSettingsPage(1)" data-page-nav="1">Display</a></div>
             <div class="col-1 flex-grow-1 text-center break-all d-grid"><a class="btn btn-outline-primary text-truncate" onclick="loadSettingsPage(2)" data-page-nav="2">@translator.Translate(userLanguage, "Formatting")</a></div>
             <div class="col-1 flex-grow-1 text-center break-all d-grid"><a class="btn btn-outline-primary text-truncate" onclick="loadSettingsPage(3)" data-page-nav="3">@translator.Translate(userLanguage, "Automation")</a></div>
             @if (User.IsInRole(nameof(UserData.IsRootUser)))
@@ -337,7 +338,7 @@
         </div>
     </div>
 </div>
-<div class="row">
+<div class="row ow-about">
     <div class="d-flex justify-content-center">
         <h6 class="display-6 mt-2">About Onward</h6>
     </div>

@@ -12,6 +12,7 @@
         @:eventDates.push({ id: @reminderRecord.Id, date: decodeHTMLEntities('@StaticHelper.GetEpochFromDateTime(reminderRecord.Date)'), description: decodeHTMLEntities('@reminderRecord.Description'), urgency: decodeHTMLEntities('@reminderRecord.Urgency.ToString()') });
     }
 </script>
+<header class="ow-heading"><h1>Service calendar</h1><p>Reminders by date. Mileage-only targets appear on the service desk.</p></header>
 <div class="d-flex vehicleTabPane">
     <div class="row vehicleDetailTabContainer">
         <div class="col-12 reminderCalendarView d-flex flex-column">
