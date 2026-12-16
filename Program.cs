@@ -144,6 +144,7 @@ builder.Services.Configure<FormOptions>(options =>
     options.MultipartHeadersLengthLimit = int.MaxValue;
 });
 
+builder.Services.AddResponseCompression(options => options.EnableForHttps = true);
 var app = builder.Build();
 
 //configure the HTTP request pipeline.
@@ -151,7 +152,25 @@ app.UseExceptionHandler("/Error");
 app.UseStatusCodePagesWithReExecute("/Error/{0}");
 
 //static file security
-app.UseStaticFiles();
+// Compress public assets only. Vehicle records and authenticated pages stay outside this branch.
+app.UseWhen(ctx => ctx.Request.Path.StartsWithSegments("/js")
+    || ctx.Request.Path.StartsWithSegments("/lib")
+    || ctx.Request.Path.StartsWithSegments("/css")
+    || ctx.Request.Path.StartsWithSegments("/sweetalert"),
+    assets => assets.UseResponseCompression());
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = file =>
+    {
+        var request = file.Context.Request;
+        if (request.Query.ContainsKey("v") &&
+            (request.Path.StartsWithSegments("/js") || request.Path.StartsWithSegments("/css")
+             || request.Path.StartsWithSegments("/lib") || request.Path.StartsWithSegments("/sweetalert")))
+        {
+            file.Context.Response.Headers["Cache-Control"] = "private, max-age=86400";
+        }
+    }
+});
 
 //api middleware
 app.UseWhen(

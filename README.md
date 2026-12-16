@@ -1,52 +1,20 @@
-![image](https://github.com/hargata/lubelog/assets/155338622/545debcd-d80a-44da-b892-4c652ab0384a)
+# Onward
 
-Self-Hosted, Open-Source, Web-Based Vehicle Maintenance and Fuel Mileage Tracker
+Onward helps auto shops give drivers a clear plan for routine maintenance before a breakdown. It covers fluids, tires, ignition systems and batteries.
 
-Website: https://lubelogger.com
+## Prepare a reminder
 
-## Why
-Because nobody should have to deal with a homemade spreadsheet or a shoebox full of receipts when it comes to vehicle maintenance.
+1. Open a vehicle’s service reminders and add a reminder.
+2. Choose the service and add the shop location or booking link. Apply the template and review the explanation.
+3. Set a date, mileage or both based on the vehicle’s maintenance schedule. When both are set, the first target reached takes priority.
+4. Copy the driver message into a text or email and save the reminder. Update the odometer at each visit.
 
-## Showcase
-[Promotional Brochure](https://lubelogger.com/brochure.pdf)
+The driver preview is for manual sharing. Automated delivery requires separate configuration.
 
-[Screenshots](/docs/screenshots.md)
+## Hosting
 
-## Demo
-Try it out before you download it! The live demo resets every 20 minutes.
-
-[Live Demo](https://demo.lubelogger.com) Login using username "test" and password "1234"
-
-## Download
-LubeLogger is available as both a Docker Image and a Windows Standalone Executable.
-
-Read this [Getting Started Guide](https://docs.lubelogger.com/Installation/Getting%20Started) on how to download either of them
-
-### Kubernetes Deployment
-[Helm Chart](https://artifacthub.io/packages/helm/anza-labs/lubelogger) provided by [Anza-Labs](https://github.com/anza-labs)
-
-### Need Help?
-[Documentation](https://docs.lubelogger.com/)
-
-[Troubleshooting Guide](https://docs.lubelogger.com/Installation/Troubleshooting)
-
-[Search Existing Issues](https://github.com/hargata/lubelog/issues)
-
-## Dependencies
-- [Bootstrap](https://github.com/twbs/bootstrap)
-- [LiteDB](https://github.com/mbdavid/litedb)
-- [Npgsql](https://github.com/npgsql/npgsql)
-- [Bootstrap-DatePicker](https://github.com/uxsolutions/bootstrap-datepicker)
-- [SweetAlert2](https://github.com/sweetalert2/sweetalert2)
-- [CsvHelper](https://github.com/JoshClose/CsvHelper)
-- [Chart.js](https://github.com/chartjs/Chart.js)
-- [Drawdown](https://github.com/adamvleggett/drawdown)
-- [MailKit](https://github.com/jstedfast/MailKit)
-- [Masonry](https://github.com/desandro/masonry)
-- [QRCode-Generator](https://github.com/kazuhikoarase/qrcode-generator)
+See [pilot setup](ONWARD.md) for persistence, authentication and deployment steps. Use the source Dockerfile to build Onward.
 
 ## License
-MIT
 
-## Support
-To support this project, please see [Funding](https://docs.lubelogger.com/Misc/Funding)
+Keep the [original copyright and MIT license](LICENSE) with every copy.

@@ -339,40 +339,20 @@
 </div>
 <div class="row">
     <div class="d-flex justify-content-center">
-        <h6 class="display-6 mt-2">@translator.Translate(userLanguage, "About")</h6>
+        <h6 class="display-6 mt-2">About Onward</h6>
     </div>
-    <hr />
-    <div class="col-12 col-md-6">
-        <div class="d-flex justify-content-center">
-            <img src="/defaults/lubelogger_logo.png" />
-        </div>
-        <div class="d-flex justify-content-center">
-            <small class="text-body-secondary">@($"{translator.Translate(userLanguage, "Version")} {StaticHelper.VersionNumber}")</small>
-        </div>
-        <p class="lead">
-            Proudly developed in the rural town of Price, Utah by Hargata Softworks.
-        </p>
-        <p class="lead">
-            If you enjoyed using this app, please consider spreading the good word.<br />
-            If you want to support the development of this project, consider subscribing to <a class="link-body-emphasis link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover" href="https://www.patreon.com/LubeLogger" target="_blank">our Patreon</a> or make a <a class="link-body-emphasis link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover" href="https://docs.lubelogger.com/Misc/Funding/#anonymous-donation-via-stripe" target="_blank">donation</a>
-        </p>
-        <div class="d-flex justify-content-center">
-            <h6 class="display-7 mt-2">Hometown Shoutout</h6>
-        </div>
-        <p class="lead">
-            Do you work remotely and are looking for a new place to call home? Consider looking into the rural Eastern Utah town of Price. Price and Carbon County
-            has experienced pronounced decline in both population and economic activity within the past decade whereas the rest of the state experienced exponential growth.
-            It is conveniently located in between Salt Lake City and Moab Utah. Amenities are relatively complete in terms of big box stores and high speed fiber Internet.
-            Price and its surrounding towns as a whole could really benefit from in-migration. Thank you!
-        </p>
-    </div>
-    <div class="col-12 col-md-6">
-        <div class="d-flex justify-content-center">
-            <h6 class="display-7 mt-2">Open Source Dependencies</h6>
-        </div>
-        <p class="lead">
-            LubeLogger utilizes open-source dependencies to serve you the best possible user experience, those dependencies are:
-        </p>
+    <div class="col-12 mx-auto py-3" style="max-width:46rem">
+        <img src="/defaults/onward.svg" alt="Onward" width="170" height="40">
+        <h2 class="mt-3">Plan the next visit before something breaks.</h2>
+        <p>Drivers often put off maintenance until a warning light comes on or the car won’t start. Onward helps your shop explain what needs attention while there’s still time to plan.</p>
+        <p>Open a vehicle’s reminders and choose a fluid service, tire check, ignition service or battery test.</p>
+        <dl>
+            <dt>When should I come in?</dt><dd>Set a date, an odometer target or both using the vehicle’s service schedule.</dd>
+            <dt>Where do I go?</dt><dd>Add your shop address or booking link so the driver knows how to arrange a visit.</dd>
+            <dt>Why does it matter?</dt><dd>Choose a service to start with a plain-language explanation, then tailor it to what you found.</dd>
+        </dl>
+        <p>Review the driver message and copy it into your usual text or email app. Saving a reminder alone doesn’t send the message.</p>
+        <details><summary>Software credits</summary>
         <ul class="list-group">
             <li class="list-group-item">Bootstrap</li>
             <li class="list-group-item">Bootstrap-DatePicker</li>
@@ -385,10 +365,10 @@
             <li class="list-group-item">MailKit</li>
             <li class="list-group-item">Masonry</li>
             <li class="list-group-item">QRCode-Generator</li>
-        </ul>
+        </ul></details>
     </div>
 </div>
-<div class="row" id="sponsorsContainer"></div>
+
 <div class="modal fade" data-bs-focus="false" id="extraFieldModal" tabindex="-1" role="dialog" aria-hidden="true" @StaticHelper.GetStaticModalAttribute(Model.UserConfig.EnablePersistentDialog)>
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content" id="extraFieldModalContent">
@@ -496,7 +476,7 @@
             });
         }
     }
-    loadSponsors();
+    
     loadTooltips();
     renderSettingsSubTab();
 </script>

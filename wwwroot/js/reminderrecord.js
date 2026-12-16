@@ -2,6 +2,7 @@
     $.get(`/Vehicle/GetReminderRecordForEditById?reminderRecordId=${reminderId}`, function (data) {
         if (data) {
             $("#reminderRecordModalContent").html(data); 
+            mountDriverMessage();
             initDatePicker($('#reminderDate'), true);
             initTagSelector($("#reminderRecordTag"));
             $("#reminderRecordModal").modal("show");

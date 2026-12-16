@@ -250,6 +250,7 @@ function showAddReminderModal(reminderModalInput) {
         reminderModalInput['vehicleId'] = GetVehicleId().vehicleId;
         $.post('/Vehicle/GetAddReminderRecordPartialView', { reminderModel: reminderModalInput }, function (data) {
             $("#reminderRecordModalContent").html(data);
+            mountDriverMessage();
             initDatePicker($('#reminderDate'), true);
             initTagSelector($("#reminderRecordTag"));
             $("#reminderRecordModal").modal("show");
@@ -259,15 +260,19 @@ function showAddReminderModal(reminderModalInput) {
         $.post('/Vehicle/GetAddReminderRecordPartialView', { reminderModel: blankReminderModal }, function (data) {
             $("#reminderRecordModalContent").html(data);
             addOnwardTemplates();
+            mountDriverMessage();
             initDatePicker($('#reminderDate'), true);
             initTagSelector($("#reminderRecordTag"));
             $("#reminderRecordModal").modal("show");
         });
     }
 }
+let onwardBellTimer, onwardBellRequest;
 function getVehicleHaveImportantReminders(vehicleId) {
-    setTimeout(function () {
-        $.get(`/Vehicle/GetVehicleHaveUrgentOrPastDueReminders?vehicleId=${vehicleId}`, function (data) {
+    clearTimeout(onwardBellTimer);
+    if (onwardBellRequest) onwardBellRequest.abort();
+    onwardBellTimer = setTimeout(function () {
+        onwardBellRequest = $.get(`/Vehicle/GetVehicleHaveUrgentOrPastDueReminders?vehicleId=${vehicleId}`, function (data) {
             if (data) {
                 $(".reminderBell").removeClass("bi-bell");
                 $(".reminderBell").addClass("bi-bell-fill");
@@ -280,7 +285,7 @@ function getVehicleHaveImportantReminders(vehicleId) {
                 $(".reminderBell").removeClass("text-warning");
             }
         });
-    }, 500);
+    }, 60);
 }
 function moveRecord(recordId, source, dest) {
     $("#workAroundInput").show();
@@ -923,7 +928,7 @@ function addOnwardTemplates() {
     panel.innerHTML = `
         <label for="onwardService" class="form-label fw-semibold">Onward service templates</label>
         <select id="onwardService" class="form-select mb-2"><option value="">Choose a service</option></select>
-        <input class="form-control mb-2" aria-label="Shop address or booking link" placeholder="Shop address or booking link (optional)">
+        <input class="form-control mb-2" aria-label="Shop address or booking link" placeholder="Shop address or booking link">
         <p class="small mb-2" aria-live="polite"></p>
         <button type="button" class="btn btn-sm btn-outline-success" disabled>Apply template</button>
         <div class="form-text">Set the date or mileage below using the vehicle’s maintenance schedule.</div>`;
@@ -947,7 +952,69 @@ function addOnwardTemplates() {
             field.dispatchEvent(new Event('input', { bubbles: true }));
             field.dispatchEvent(new Event('change', { bubbles: true }));
         }
-        preview.textContent = 'Applied. Review the description, notes and service timing before saving.';
+        preview.textContent = 'Set the timing below, then open Preview driver reminder.';
     };
     (modal.querySelector('.modal-body') || modal).prepend(panel);
+}
+
+function onwardMessage(service, notes, metric, date, reading, unit) {
+    const title = service.trim();
+    if (!title || !['Date', 'Odometer', 'Both'].includes(metric)) return '';
+    const targets = [];
+    if (metric !== 'Odometer') {
+        if (!date.trim()) return '';
+        targets.push(date.trim());
+    }
+    if (metric !== 'Date') {
+        if (!reading.trim() || !Number.isFinite(globalParseFloat(reading)) || globalParseFloat(reading) <= 0) return '';
+        targets.push(reading.trim() + ' ' + unit);
+    }
+    // Only include lines expressly marked for drivers. Private shop notes stay out.
+    const reason = notes.match(/^Why:[ \t]*(.+)$/im)?.[1]?.trim();
+    const place = notes.match(/^Where:[ \t]*(.+)$/im)?.[1]?.trim();
+    if (!reason || !place) return '';
+    const when = targets.join(' or ') + (targets.length === 2 ? ', whichever comes first' : '');
+    return [title, 'When: By ' + when, 'Where: ' + place, 'Why: ' + reason].join('\n');
+}
+
+function mountDriverMessage() {
+    const modal = document.getElementById('reminderRecordModalContent');
+    if (!modal || modal.querySelector('#onwardDriver')) return;
+    const box = document.createElement('details');
+    box.id = 'onwardDriver';
+    box.className = 'border rounded p-3 mt-3';
+    box.innerHTML = `
+        <summary class="fw-semibold">Preview driver reminder</summary>
+        <p class="small mt-2">Only the description, timing and lines beginning with “Where:” and “Why:” will be shared. Check the details before copying.</p>
+        <textarea class="form-control mb-2" aria-label="Message for driver" rows="6" readonly></textarea>
+        <button type="button" class="btn btn-success btn-sm">Copy driver message</button>
+        <span role="status" class="small ms-2"></span>`;
+    const message = box.querySelector('textarea');
+    const button = box.querySelector('button');
+    const status = box.querySelector('span');
+    const field = selector => modal.querySelector(selector)?.value || '';
+    function refresh() {
+        const unit = GetVehicleId().useEngineHours ? 'hours' : (getGlobalConfig().useMPG ? 'mi' : 'km');
+        message.value = onwardMessage(field('#reminderDescription'), field('#reminderNotes'),
+            field('#reminderOptions input[type=radio]:checked'), field('#reminderDate'), field('#reminderMileage'), unit);
+        button.disabled = !message.value;
+        status.textContent = message.value ? '' : 'Set the service and timing, then add Why: and Where: lines to the notes.';
+    }
+    box.ontoggle = () => { if (box.open) refresh(); };
+    button.onclick = async () => {
+        refresh();
+        if (!message.value) return;
+        try {
+            await navigator.clipboard.writeText(message.value);
+            status.textContent = 'Copied. Paste into a text or email.';
+        } catch {
+            message.focus();
+            message.select();
+            status.textContent = 'Use Copy to copy the selected message.';
+        }
+    };
+    (modal.querySelector('.modal-body') || modal).append(box);
+    $(modal).off('.onwardPreview').on('input.onwardPreview change.onwardPreview changeDate.onwardPreview click.onwardPreview', event => {
+        if (box.open && !box.contains(event.target)) refresh();
+    });
 }

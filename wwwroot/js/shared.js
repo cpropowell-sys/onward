@@ -1772,35 +1772,28 @@ function copyToClipboard(e) {
 function noPropagation() {
     event.stopPropagation();
 }
-var checkExist;
-var elemsToCheck = [];
+// Share one bounded poll across pending tab and modal callbacks.
+let checkExist = null;
+const elemsToCheck = new Set();
 function waitForElement(element, callBack, callBackParameter) {
-    //if element already exists
-    if ($(`${element}`).length) {
+    if ($(element).length) {
         callBack(callBackParameter);
         return;
     }
-    //element does not exist, add to list
-    elemsToCheck.push({
-        element: element,
-        callBack: callBack,
-        callBackParameter: callBackParameter
-    });
+    elemsToCheck.add({ element, callBack, callBackParameter, expires: Date.now() + 30000 });
+    if (checkExist !== null) return;
     checkExist = setInterval(function () {
-        console.log(`Elems to check: ${elemsToCheck.length}`);
-        let elemsToRemove = [];
-        elemsToCheck.map(x => {
-            if ($(`${x.element}`).length) {
-                callBack(x.callBackParameter);
-                elemsToRemove.push(x);
-            }
-        });
-        elemsToCheck = elemsToCheck.filter(x => !elemsToRemove.find(y => y.element == x.element && y.callBack == x.callBack));
-        console.log(`Elems remaining: ${elemsToCheck.length}`);
-        if (elemsToCheck.length == 0) {
-            clearInterval(checkExist);
+        for (const item of Array.from(elemsToCheck)) {
+            const ready = $(item.element).length;
+            if (!ready && Date.now() < item.expires) continue;
+            elemsToCheck.delete(item);
+            if (ready) item.callBack(item.callBackParameter);
         }
-    }, 100); // check every 100ms
+        if (!elemsToCheck.size) {
+            clearInterval(checkExist);
+            checkExist = null;
+        }
+    }, 100);
 }
 function bindModalInputChanges(modalName) {
     //bind text inputs

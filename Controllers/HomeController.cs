@@ -73,6 +73,7 @@ namespace CarCareTracker.Controllers
             {
                 vehiclesStored = _userLogic.FilterUserVehicles(vehiclesStored, GetUserID());
             }
+            var garageConfig = _config.GetUserConfig(User);
             var vehicleViewModels = vehiclesStored.Select(x =>
             {
                 var vehicleVM = new VehicleViewModel
@@ -97,8 +98,7 @@ namespace CarCareTracker.Controllers
                 if (x.DashboardMetrics.Any())
                 {
                     var vehicleRecords = _vehicleLogic.GetVehicleRecords(x.Id);
-                    var userConfig = _config.GetUserConfig(User);
-                    var distanceUnit = x.UseHours ? "h" : userConfig.UseMPG ? "mi." : "km";
+                    var distanceUnit = x.UseHours ? "h" : garageConfig.UseMPG ? "mi." : "km";
                     if (vehicleVM.DashboardMetrics.Contains(DashboardMetric.Default))
                     {
                         vehicleVM.LastReportedMileage = _vehicleLogic.GetMaxMileage(vehicleRecords);
@@ -107,7 +107,8 @@ namespace CarCareTracker.Controllers
                     if (vehicleVM.DashboardMetrics.Contains(DashboardMetric.CostPerMile))
                     {
                         var vehicleTotalCost = _vehicleLogic.GetVehicleTotalCost(vehicleRecords);
-                        var maxMileage = _vehicleLogic.GetMaxMileage(vehicleRecords);
+                        var maxMileage = vehicleVM.DashboardMetrics.Contains(DashboardMetric.Default)
+                            ? vehicleVM.LastReportedMileage : _vehicleLogic.GetMaxMileage(vehicleRecords);
                         var minMileage = _vehicleLogic.GetMinMileage(vehicleRecords);
                         var totalDistance = maxMileage - minMileage;
                         vehicleVM.CostPerMile = totalDistance != default ? vehicleTotalCost / totalDistance : 0.00M;
