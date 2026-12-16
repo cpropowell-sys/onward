@@ -12,9 +12,9 @@
     var overdue = dates.Count(r => r.Date.Date < today);
     var soon = dates.Count(r => r.Date.Date >= today && r.Date.Date < today.AddDays(7));
     string Key(DateTime date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-    string Urgency(ReminderRecordViewModel row) => row.Urgency.ToString() switch
+    string Urgency(ReminderRecordViewModel row) => row.Date.Date < today ? "Overdue" : row.Date.Date == today ? "Due today" : row.Urgency.ToString() switch
     {
-        "PastDue" => "Overdue", "VeryUrgent" => "Very urgent", "Urgent" => "Urgent", _ => "Scheduled"
+        "VeryUrgent" => "Very urgent", "Urgent" => "Urgent", _ => "Scheduled"
     };
 }
 <header class="ow-heading"><h1>Service calendar</h1><p>Date-based reminders, including overdue work. Mileage-only reminders are on the Service Desk.</p></header>
@@ -52,7 +52,7 @@
                 {
                     <button type="button" class="ow-agenda-event" data-ow-reminder="@reminder.Id">
                         <span>@(string.IsNullOrWhiteSpace(reminder.Description) ? "Service reminder" : reminder.Description)</span>
-                        <span class="ow-urgency" data-urgency="@reminder.Urgency">@Urgency(reminder)</span>
+                        <span class="ow-urgency" data-urgency="@(reminder.Date.Date < today ? "PastDue" : reminder.Date.Date == today ? "DueToday" : reminder.Urgency.ToString())">@Urgency(reminder)</span>
                     </button>
                 }
             </section>

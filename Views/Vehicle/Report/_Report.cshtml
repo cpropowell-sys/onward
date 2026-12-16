@@ -14,7 +14,7 @@
     }
 </script>
 <div class="d-flex flex-column vehicleTabPane">
-<div class="container reportTabContainer flex-grow-1">
+<div class="container reportTabContainer ow-report-surface flex-grow-1">
     <div class="row hideOnPrint mb-2" id="reportHeaderContent">
             @await Html.PartialAsync("Report/_ReportHeader", Model.ReportHeaderForVehicle)
     </div>
@@ -42,7 +42,7 @@
             <div class="row pt-1">
                 <div class="flex-grow-1">
                     <div class="dropdown d-grid dropdown-center">
-                        <button class="btn btn-outline-warning dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" @(Model.AvailableMetrics.Any() ? "" : "disabled")>
+                        <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" @(Model.AvailableMetrics.Any() ? "" : "disabled")>
                             @translator.Translate(userLanguage, "Metrics")
                         </button>
                         <ul class="dropdown-menu" style="width:100%;">

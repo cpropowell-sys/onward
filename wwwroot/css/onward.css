@@ -215,3 +215,19 @@ body :is(.form-control,.form-select),#desk .desk-tools input{font-size:16px}
 .ow-demo-out{text-align:right;margin:0 0 8px;font-size:14px}
 .ow-demo-frame{display:block;width:100%;border:0;min-height:880px}
 @media(max-width:760px){.ow-demo-frame{min-height:1280px}}
+
+/* Dashboard: preserve filters and values, not placeholder imagery or noisy empty states. */
+.ow-report-surface .chartContainer,.ow-report-surface .border.rounded{border-color:var(--ow-line)!important;background:var(--ow-paper);border-radius:var(--ow-panel)!important}
+.ow-report-empty{width:min(100%,34rem);margin:auto;padding:20px 16px;text-align:center;color:var(--ow-ink)}
+.ow-report-empty-icon{display:inline-grid;place-items:center;width:38px;height:38px;border:1px solid var(--ow-line);border-radius:9px;color:var(--ow-muted);background:var(--ow-page);font-size:18px}
+.ow-report-empty h3{font-size:17px;letter-spacing:-.02em;margin:10px 0 4px}
+.ow-report-empty p{font-size:14px;color:var(--ow-muted);line-height:1.5;margin:0}
+.ow-vehicle-back{display:inline-flex;align-items:center;gap:7px;align-self:center;flex:none;padding:7px 10px;min-height:44px;margin-right:9px;border:1px solid var(--ow-line);border-radius:var(--ow-radius);background:var(--ow-paper);color:var(--ow-ink);font:600 14px/1.3 var(--ow-font)}
+.ow-vehicle-back .lubelogger-vehicle-logo{width:34px;height:28px;max-width:34px;object-fit:cover;border-radius:5px}
+.ow-vehicle-back .lubelogger-vehicle-logo[hidden]{display:none}
+.ow-vehicle-back:hover{background:var(--ow-page)}
+.ow-vehicle-back:focus-visible{outline:2px solid var(--ow-focus);outline-offset:2px}
+@media(max-width:600px){.ow-vehicle-back{min-width:44px;justify-content:center}.ow-vehicle-back>span{display:none}}
+
+#garageContainer .ow-no-photo .vehicle-sold-banner{position:static;padding:10px 12px 0}
+#garageContainer .ow-no-photo img[hidden]{display:none}

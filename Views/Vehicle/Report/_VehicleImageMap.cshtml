@@ -45,7 +45,6 @@
 }
 else
 {
-    <div class="text-center">
-        <h4>@translator.Translate(userLanguage, "Invalid Image Map.")</h4>
-    </div>
+    <div class="modal-header"><h5 class="modal-title">@translator.Translate(userLanguage, "Vehicle Maintenance Map")</h5><button type="button" class="btn-close" onclick="hideDataTable()" aria-label="Close"></button></div>
+    <div class="ow-report-empty"><h3>@translator.Translate(userLanguage, "Maintenance map unavailable")</h3><p>@translator.Translate(userLanguage, "Add a map image in the vehicle details to use this view.")</p></div>
 }

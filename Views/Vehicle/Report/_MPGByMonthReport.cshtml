@@ -97,7 +97,5 @@
 }
 else
 {
-    <div class="text-center">
-        <h4>@translator.Translate(userLanguage,"No data found, insert/select some data to see visualizations here.")</h4>
-    </div>
+    <div class="ow-report-empty"><span class="ow-report-empty-icon" aria-hidden="true"><i class="bi bi-bar-chart"></i></span><h3>@translator.Translate(userLanguage, "No fuel economy trend yet")</h3><p>@translator.Translate(userLanguage, "Add fuel and odometer records to see how efficiency changes over time.")</p></div>
 }

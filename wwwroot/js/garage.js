@@ -6,6 +6,13 @@ function showAddVehicleModal(prefill = {}) {
     $.get('/Vehicle/AddVehiclePartialView', function (data) {
         if (data) {
             $("#addVehicleModalContent").html(data);
+            const content=document.getElementById('addVehicleModalContent');
+            const template=prefill.template;
+            if(Number.isInteger(template)&&template>=0&&template<onwardServices.length){
+                content.dataset.onwardTemplate=String(template);
+                const label=content.querySelector('[data-onward-plan-label]');
+                if(label)label.textContent='Save & use template';
+            }else delete content.dataset.onwardTemplate;
             initTagSelector($("#inputTag"));
             initDatePicker($('#inputPurchaseDate'));
             initDatePicker($('#inputSoldDate'));
@@ -124,7 +131,7 @@ function hideCalendarReminderModal() {
     $("#reminderRecordCalendarModal").modal('hide');
 }
 function markDoneCalendarReminderRecord(reminderRecordId, e) {
-    event.stopPropagation();
+    e?.stopPropagation();
     $.post(`/Vehicle/PushbackRecurringReminderRecord?reminderRecordId=${reminderRecordId}`, function (data) {
         if (data.success) {
             hideCalendarReminderModal();
@@ -136,9 +143,7 @@ function markDoneCalendarReminderRecord(reminderRecordId, e) {
     });
 }
 function deleteCalendarReminderRecord(reminderRecordId, e) {
-    if (e != undefined) {
-        event.stopPropagation();
-    }
+    e?.stopPropagation();
     $("#workAroundInput").show();
     confirmDelete("Deleted Reminders cannot be restored.", (result) => {
         if (result.isConfirmed) {
@@ -173,8 +178,8 @@ function initCalendar() {
     function filter(key) {
         for(const group of groups)group.hidden=Boolean(key&&group.dataset.owAgendaDate!==key);
         const count=key ? (counts[key]||0) : total;
-        pane.querySelector('#owCalendarEmpty').hidden=!key||count>0;
-        status.textContent=key?count+' '+(count===1?'reminder':'reminders')+' on '+key:total+' dated '+(total===1?'reminder':'reminders');
+        pane.querySelector('#owCalendarEmpty').hidden=!key||count>0||total===0;
+        status.textContent=total===0?'':key?count+' '+(count===1?'reminder':'reminders')+' on '+key:total+' dated '+(total===1?'reminder':'reminders');
     }
     grid.datepicker({
         format:getShortDatePattern().pattern,todayHighlight:true,weekStart:getGlobalConfig().firstDayOfWeek,

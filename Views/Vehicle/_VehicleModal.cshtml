@@ -159,7 +159,7 @@
     {
         <button type="button" class="btn btn-secondary" onclick="hideAddVehicleModal()">@translator.Translate(userLanguage, "Cancel")</button>
         <button type="button" onclick="saveVehicle(false)" class="btn btn-outline-secondary">Save only</button>
-        <button type="button" onclick="saveVehicle(false, true)" class="btn btn-primary">Save &amp; set reminder <i class="bi bi-arrow-right"></i></button>
+        <button type="button" onclick="saveVehicle(false, true)" class="btn btn-primary"><span data-onward-plan-label>Save &amp; set reminder</span> <i class="bi bi-arrow-right"></i></button>
     } else if (!isNew)
     {
         <button type="button" class="btn btn-danger me-auto" onclick="deleteVehicle(@Model.Id)">@translator.Translate(userLanguage, "Delete Vehicle")</button>

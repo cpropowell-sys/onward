@@ -87,7 +87,5 @@
 }
 else
 {
-    <div class="text-center">
-        <h4>@translator.Translate(userLanguage, "No data found or all records have zero sums, insert records with non-zero sums to see visualizations here.")</h4>
-    </div>
+    <div class="ow-report-empty"><span class="ow-report-empty-icon" aria-hidden="true"><i class="bi bi-bar-chart"></i></span><h3>@translator.Translate(userLanguage, "No costs to chart")</h3><p>@translator.Translate(userLanguage, "When you record an expense, this chart shows where the money went. Try a different date range if you already have expenses.")</p></div>
 }

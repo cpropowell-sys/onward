@@ -9,7 +9,7 @@
     var years = Model.CostData.Select(x => x.Year).OrderByDescending(x => x).Distinct();
     var months = Model.CostData.OrderBy(x => x.MonthId).Select(x => x.MonthName).Distinct();
 }
-@if (Model.CostData.Any())
+@if (Model.CostData.Any(x => x.Year != default && (x.Cost != 0 || x.DistanceTraveled != 0)))
 {
     <div class="monthlyCostBreakDownTable">
         <div class="modal-header">
@@ -98,7 +98,9 @@
 }
 else
 {
-    <div class="text-center">
-        <h4>@translator.Translate(userLanguage, "No data found or all records have zero sums, insert records with non-zero sums to see visualizations here.")</h4>
-    </div>
+    <div class="modal-header">
+            <h5 class="modal-title">@(translator.Translate(userLanguage, "Vehicle Monthly Cost Breakdown"))</h5>
+            <button type="button" class="btn-close" onclick="hideDataTable()" aria-label="Close"></button>
+        </div>
+    <div class="ow-report-empty"><span class="ow-report-empty-icon" aria-hidden="true"><i class="bi bi-bar-chart"></i></span><h3>@translator.Translate(userLanguage, "No cost or distance breakdown yet")</h3><p>@translator.Translate(userLanguage, "Log an expense and odometer readings, or try a different date range.")</p></div>
 }

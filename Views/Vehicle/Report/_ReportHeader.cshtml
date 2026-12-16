@@ -6,6 +6,13 @@
     var userLanguage = userConfig.UserLanguage;
 }
 @model ReportHeader
+@if (Model.MaxOdometer == default && Model.DistanceTraveled == default && Model.TotalCost == 0 &&
+    (string.IsNullOrWhiteSpace(Model.AverageMPG) || Model.AverageMPG.Trim().StartsWith("0 ")))
+{
+    <div class="col-12"><div class="ow-report-empty ow-report-summary"><h3>@translator.Translate(userLanguage, "No totals to display yet")</h3><p>@translator.Translate(userLanguage, "Add an odometer reading, service cost, or fuel record to build this summary.")</p></div></div>
+}
+else
+{
 <div class="col-md-3 col-12 mt-2 text-center text-truncate">
     <span class="lead">@Model.MaxOdometer.ToString("N0")</span><br />
     <span class="text-secondary">@translator.Translate(userLanguage, "Last Reported Odometer Reading")</span>
@@ -22,3 +29,4 @@
     <span class="lead">@Model.AverageMPG</span><br />
     <span class="text-secondary">@translator.Translate(userLanguage, "Average Fuel Economy")</span>
 </div>
+}

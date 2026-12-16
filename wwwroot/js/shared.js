@@ -235,12 +235,17 @@ function saveVehicle(isEdit, planNext = false) {
         if (data.success) {
             if (!isEdit) {
                 if (planNext && Number(data.vehicleId) > 0) {
-                    window.location.assign('/Vehicle/Index?vehicleId=' + Number(data.vehicleId) + '&tab=reminder&action=new-reminder');
+                    const template = intake?.dataset.onwardTemplate;
+                    const suffix = /^\d+$/.test(template || '') ? '&template=' + encodeURIComponent(template) : '';
+                    window.location.assign('/Vehicle/Index?vehicleId=' + Number(data.vehicleId) + '&tab=reminder&action=new-reminder' + suffix);
                     return;
                 }
                 successToast("Vehicle Added");
+                const template = intake?.dataset.onwardTemplate;
                 hideAddVehicleModal();
-                loadGarage();
+                if(document.getElementById('library-tab-pane')?.classList.contains('active') && typeof onwardLibrary==='function')
+                    onwardLibrary(/^\d+$/.test(template || '') ? Number(template) : null,data.vehicleId);
+                else loadGarage();
             }
             else {
                 successToast("Vehicle Updated");

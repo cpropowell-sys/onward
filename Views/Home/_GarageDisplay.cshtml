@@ -46,11 +46,16 @@
     <div class="row gy-3 align-items-stretch vehiclesContainer pb-2 @(renderTopRow ? "" : "mt-2")">
         @foreach (VehicleViewModel vehicle in Model)
         {
+            var hasPhoto = !string.IsNullOrWhiteSpace(vehicle.ImageLocation) &&
+                !vehicle.ImageLocation.Equals("/defaults/noimage.png", StringComparison.OrdinalIgnoreCase);
             @if (!(userConfig.HideSoldVehicles && !string.IsNullOrWhiteSpace(vehicle.SoldDate)))
             {
                 <div class="col-lg-4 col-md-6 col-12 garage-item user-select-none" onclick="handleGarageItemClick(this, @vehicle.Id)" oncontextmenu="showGarageContextMenu(this)" data-tags='@string.Join(" ", vehicle.Tags)' data-rowId="@vehicle.Id" id="gridVehicle_@vehicle.Id" data-extra-fields="@await Html.PartialAsync("_VehicleExtraFields", vehicle.ExtraFields)" onmousemove="garageRangeMouseMove(this)" ontouchstart="detectGarageLongTouch(this)" ontouchend="detectGarageTouchEndPremature(this)">
-                    <div class="card">
-                        <img loading="lazy" decoding="async" data-desk-src="@vehicle.ImageLocation" style="height:145px; object-fit:cover; pointer-events:none; @(string.IsNullOrWhiteSpace(vehicle.SoldDate) ? "" : "filter: grayscale(100%);")" />
+                    <div class="card @(hasPhoto ? "" : "ow-no-photo")">
+                        @if (hasPhoto)
+                        {
+                            <img loading="lazy" decoding="async" alt="" data-desk-src="@vehicle.ImageLocation" onerror="this.hidden=true;this.closest('.card').classList.add('ow-no-photo')" style="height:145px; object-fit:cover; pointer-events:none; @(string.IsNullOrWhiteSpace(vehicle.SoldDate) ? "" : "filter: grayscale(100%);")" />
+                        }
                         @if (!string.IsNullOrWhiteSpace(vehicle.SoldDate))
                         {
                             <div class="vehicle-sold-banner">
@@ -78,7 +83,7 @@
                             }
                             </div>
                         }
-                        <div class="card-body"><span class="ow-photo-mark" data-ow-make="@vehicle.Make" data-ow-model="@vehicle.Model"></span>
+                        <div class="card-body"><span class="ow-photo-mark" data-ow-make="@vehicle.Make" data-ow-model="@vehicle.Model" data-ow-year="@vehicle.Year" data-ow-trim="@OnwardTrim.Read(vehicle.ExtraFields)"></span>
                             <small class="garage-item-attribute card-title text-truncate garage-item-year" data-unit="@vehicle.Year">@($"{vehicle.Year}")</small>
                             <h5 class="garage-item-attribute card-title text-truncate">@($"{vehicle.Make}")</h5>
                             <h5 class="garage-item-attribute card-title text-truncate">@vehicle.Model @OnwardTrim.Read(vehicle.ExtraFields)</h5>

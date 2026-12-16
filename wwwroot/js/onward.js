@@ -38,11 +38,11 @@ function onwardTemplateMatches(query) {
     return onwardServices.map(([title,reason],index)=>({title,reason,index,group:onwardCategory(title)}))
         .filter(item=>terms.every(term=>onwardKey([item.title,item.reason,item.group].join(' ')).includes(term)));
 }
-async function onwardLibrary() {
+async function onwardLibrary(templateIndex=null,vehicleId=null) {
     const el=id=>document.getElementById(id);
     const menu=el('owCatalog'),cars=el('owCar'),use=el('owUse'),hint=el('owLibraryHint');
     const search=el('owTemplateSearch'),clear=el('owTemplateClear'),count=el('owTemplateCount');
-    let selected=0;
+    let selected=Number.isInteger(templateIndex)&&onwardServices[templateIndex]?templateIndex:0;
     function writePreview() {
         const template=selected===null?null:onwardServices[selected];
         el('owTitle').textContent=template?.[0]||'Choose a service';
@@ -94,7 +94,7 @@ async function onwardLibrary() {
     use.onclick=()=>{
         if(cars.value&&selected!==null) location.assign('/Vehicle/Index?vehicleId='+encodeURIComponent(cars.value)+'&tab=reminder&action=new-reminder&template='+selected);
     };
-    el('owAddCar').onclick=()=>{document.getElementById('garage-tab').click();showAddVehicleModal()};
+    el('owAddCar').onclick=()=>showAddVehicleModal(selected===null?{}:{template:selected});
     render();
     try {
         const res=await fetch('/Home/ServiceVehicles');
@@ -106,6 +106,7 @@ async function onwardLibrary() {
             Object.assign(option.dataset,{make:v.make??v.Make??'',model:v.model??v.Model??'',year:v.year??v.Year??'',trim:v.trim??v.Trim??''});
             cars.add(option);
         }
+        if(vehicleId!=null){cars.value=String(vehicleId);cars.onchange()}
         hint.textContent=vehicles.length?'Confirm the service interval before saving.':'Add a vehicle to use this template.';
     } catch { if(cars.previousElementSibling===selectedArt)hint.textContent='Couldn’t load vehicles. Reopen Templates to retry.'; }
 }

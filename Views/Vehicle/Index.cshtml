@@ -33,13 +33,13 @@
     <div class="container-fluid lubelogger-navbar-container frosted hideOnPrint">
         <div class="row mt-2">
             <div class="d-flex lubelogger-navbar">
-                <div class="me-2" style="cursor:pointer;" title="Back to service desk" onclick="returnToGarage()">
-                    @if(userConfig.ShowVehicleThumbnail) {
-                        <img src="@Model.ImageLocation" class="lubelogger-vehicle-logo @(string.IsNullOrWhiteSpace(Model.SoldDate) ? "" : "sold")" />
-                    } else {
-                        <span class="ow-car-mark" data-ow-make="@Model.Make" data-ow-model="@Model.Model" aria-label="Back to service desk"></span>
+                <button type="button" class="ow-vehicle-back" onclick="returnToGarage()" aria-label="Back to Service Desk" title="Back to Service Desk">
+                    <i class="bi bi-chevron-left" aria-hidden="true"></i><span>Service Desk</span>
+                    @if (userConfig.ShowVehicleThumbnail && !string.IsNullOrWhiteSpace(Model.ImageLocation) &&
+                         !Model.ImageLocation.Equals("/defaults/noimage.png", StringComparison.OrdinalIgnoreCase)) {
+                        <img src="@Model.ImageLocation" alt="" onerror="this.hidden=true" class="lubelogger-vehicle-logo @(string.IsNullOrWhiteSpace(Model.SoldDate) ? "" : "sold")" />
                     }
-                </div>
+                </button>
                 <ul class="nav nav-tabs lubelogger-tab flex-grow-1" id="vehicleTab" role="tablist">
                     <li class="nav-item" role="presentation" style="order: @userConfig.TabOrder.FindIndex(x=>x == ImportMode.Dashboard)">
                         <button class="nav-link resizable-nav-link @StaticHelper.DefaultActiveTab(userConfig, ImportMode.Dashboard)" id="report-tab" data-bs-toggle="tab" data-bs-target="#report-tab-pane" type="button" role="tab" aria-selected="false"><i class="bi bi-file-bar-graph"></i><span class="ms-2">@translator.Translate(userLanguage, "Dashboard")</span></button>
