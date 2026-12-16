@@ -19,12 +19,22 @@ public sealed class OnwardPilotController(OnwardPilotPlanner planner, IConfigHel
     public IActionResult Index()
     {
         if (!Available()) return StatusCode(403);
+        ViewData["TwilioReady"] = OnwardTwilioTestProbe.Ready;
         try { return View(planner.Read()); }
         catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException)
         {
             ViewData["StorageUnavailable"] = true;
             return View(Array.Empty<OnwardPilotPlanner.Run>());
         }
+    }
+
+    [HttpPost]
+    [RequestSizeLimit(8192)]
+    public async Task<IActionResult> CheckTwilio(CancellationToken cancellationToken)
+    {
+        if (!Available() || !OnwardTwilioTestProbe.Ready) return StatusCode(403);
+        TempData["PilotNotice"] = await OnwardTwilioTestProbe.CheckAsync(cancellationToken);
+        return RedirectToAction(nameof(Index));
     }
 
     [HttpPost]

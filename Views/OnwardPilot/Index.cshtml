@@ -56,6 +56,20 @@
             <small>These are preset examples, not live consent checks. To review a real draft or add a video link, open <strong>Service Desk → Review</strong>.</small>
         </section>
     </div>
+    <section class="ow-pilot-history" aria-labelledby="ow-twilio-title">
+        <h2 id="ow-twilio-title">Twilio connection test</h2>
+        @if (ViewData["TwilioReady"] is true)
+        {
+            <p>Run one API check with Twilio’s test numbers. The expected result is a rejection (21614). No customer data is used and live texting stays off.</p>
+            <form asp-controller="OnwardPilot" asp-action="CheckTwilio" method="post">
+                <button type="submit" class="btn btn-outline-secondary">Check Twilio connection</button>
+            </form>
+        }
+        else
+        {
+            <p>Not configured. Add the Twilio test credentials in Railway and enable the test to check the connection. Simulations work without Twilio.</p>
+        }
+    </section>
     <section class="ow-pilot-history" aria-labelledby="ow-history-title">
         <div class="ow-pilot-history-head"><h2 id="ow-history-title">Simulation history</h2><a asp-action="Index" class="btn btn-outline-secondary">Refresh results</a></div>
         @if (!unavailable && Model.Count == 0) { <p>No runs yet. Choose a sample above to see what would happen.</p> }
