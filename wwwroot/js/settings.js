@@ -71,15 +71,22 @@ function updateSettings() {
         defaultTab: defaultTab,
         tabOrder: tabOrder
     }
+    const focused = document.activeElement;
+    const snapshot = {
+        time: Date.now(), scroll: window.scrollY,
+        focus: focused?.closest('#settings-tab-pane') ? focused.id : '',
+        booking: document.getElementById('owShop')?.value
+    };
     sloader.show();
-    $.post('/Home/WriteToSettings', { userConfig: userConfigObject }, function (data) {
-        sloader.hide();
-        if (data) {
-            setTimeout(function () { window.location.href = '/Home/Index?tab=settings' }, 500);
-        } else {
-            errorToast(genericErrorMessage());
-        }
-    })
+    $.post('/Home/WriteToSettings', { userConfig: userConfigObject })
+        .done(function(data){
+            if (!data) { errorToast(genericErrorMessage()); return; }
+            try { sessionStorage.setItem('onward.settings.restore',JSON.stringify({...snapshot,time:Date.now()})); } catch {}
+            window.location.href = '/Home/Index?tab=settings';
+        })
+        .fail(() => errorToast('Settings could not be saved. Try again.'))
+        .always(() => sloader.hide());
+
 }
 function makeBackup() {
     $.get('/Files/MakeBackup', function (data) {

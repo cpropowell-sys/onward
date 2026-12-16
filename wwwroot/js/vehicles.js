@@ -185,7 +185,13 @@ const OnwardUI = (() => {
         const addModel=(make,model)=>{
             if(!make || !model)return;
             const key=onwardKey(make+' '+model);
-            if(!models.has(key))models.set(key,{make,model,key});
+            if(!models.has(key)) {
+                const reference=photoFor(make,model);
+                const trims=[...trimChoices('',make,model,[]),reference?.trim,...photoCatalog
+                    .filter(photo=>photo.make===reference?.make && photo.model===reference?.model)
+                    .map(photo=>photo.trim)].filter(Boolean);
+                models.set(key,{make,model,key:key+' '+onwardKey(trims.join(' '))});
+            }
         };
         desk.querySelectorAll('.desk-job').forEach(row=>{
             const d=row.dataset;
@@ -238,11 +244,13 @@ const OnwardUI = (() => {
                 tiles.append(button);
             }
             if(!matches.length){
-                const empty=document.createElement('button');
-                empty.type='button';
+                const empty=document.createElement(isSaved?'button':'p');
                 empty.className='ow-no-model';
-                empty.textContent=isSaved?'No saved vehicle matches. Search new models →':'Model missing? Enter it manually →';
-                empty.onclick=()=>{if(isSaved){mode='catalog';render();}else el('owManual').click();};
+                if(isSaved){
+                    empty.type='button';
+                    empty.textContent='No saved vehicle matches. Search new models →';
+                    empty.onclick=()=>{mode='catalog';render();input.focus();};
+                }else empty.textContent='No matching model. Try a shorter search or enter the vehicle manually.';
                 tiles.append(empty);
             }
             const count=matches.length>limit?visible.length+' of '+matches.length:matches.length+' '+(matches.length===1?'match':'matches');
@@ -255,7 +263,7 @@ const OnwardUI = (() => {
         el('owClearPicker').onclick=()=>{input.value='';brand.value='';restart();input.focus()};
         modes.forEach(b=>b.onclick=()=>{mode=b.dataset.mode;restart();});
         el('owManual').onclick=()=>showAddVehicleModal({make:brand.value,year:input.value.match(/\b(?:19|20)\d{2}\b/)?.[0]||''});
-        input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const first=tiles.querySelector('button'); if(tiles.children.length===1)first?.click();else first?.focus();}};
+        input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const first=tiles.querySelector('button'); if(tiles.children.length===1 && first)first.click();else first?.focus();}};
         more.onclick=()=>{limit+=12;render();};
         render();
     }

@@ -25,6 +25,21 @@ function onwardShopSettings() {
     if (!form) return;
     const input = form.querySelector('input');
     input.value = onwardLocation();
+    try {
+        const key='onward.settings.restore';
+        const restored=JSON.parse(sessionStorage.getItem(key)||'null');
+        sessionStorage.removeItem(key);
+        if(restored && Date.now()-restored.time<15000){
+            if(typeof restored.booking==='string')input.value=restored.booking.slice(0,input.maxLength);
+            requestAnimationFrame(()=>{
+                if(!form.isConnected)return;
+                const control=document.getElementById(restored.focus);
+                if(control?.closest('#settings-tab-pane')&&!control.disabled)control.focus({preventScroll:true});
+                if(Number.isFinite(restored.scroll))window.scrollTo(0,restored.scroll);
+            });
+        }
+    } catch { /* Normal settings still work without browser storage. */ }
+
     form.onsubmit = e => {
         e.preventDefault();
         try {
@@ -45,6 +60,7 @@ async function onwardLibrary(templateIndex=null,vehicleId=null) {
     let selected=Number.isInteger(templateIndex)&&onwardServices[templateIndex]?templateIndex:0;
     function writePreview() {
         const template=selected===null?null:onwardServices[selected];
+        el('owTemplateBuilder').hidden=!template;
         el('owTitle').textContent=template?.[0]||'Choose a service';
         el('owReason').textContent=template?.[1]||'Try another search to find a template.';
         use.disabled=!cars.value||!template;
@@ -318,6 +334,13 @@ function onwardCombo(input, options) {
             list.append(item);
         });
         if (!matches.length) list.textContent='No suggestions. You can type your own.';
+        const bounds=wrap.getBoundingClientRect();
+        const viewport=window.visualViewport;
+        const viewTop=viewport?.offsetTop || 0, viewBottom=viewTop+(viewport?.height || window.innerHeight);
+        const above=bounds.top-viewTop-12, below=viewBottom-bounds.bottom-12;
+        const opensUp=below<170 && above>below;
+        list.classList.toggle('ow-options-up',opensUp);
+        list.style.setProperty('--ow-option-space',Math.max(64,Math.floor(opensUp?above:below))+'px');
         list.hidden=false;
         list.scrollTop=0;
         input.setAttribute('aria-expanded','true');

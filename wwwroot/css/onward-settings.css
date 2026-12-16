@@ -48,3 +48,9 @@
     .ow-settings-layout [data-page="4"] .col-6 { width: 100%; margin-block: 4px; }
     .ow-settings-layout .form-select { font-size: 16px; }
 }
+/* Keep the language value legible beside its two 44px admin actions,
+   even when both the app rail and Settings navigation are visible. */
+.ow-settings-appearance { container-type: inline-size; }
+@container (max-width: 620px) {
+    .ow-settings-appearance > .row > .col-md-6 { width: 100%; }
+}

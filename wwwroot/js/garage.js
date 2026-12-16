@@ -1,4 +1,4 @@
-﻿let owOpeningVehicle = false;
+let owOpeningVehicle = false;
 function showAddVehicleModal(prefill = {}) {
     if (owOpeningVehicle) return;
     owOpeningVehicle = true;
@@ -190,14 +190,14 @@ function initCalendar() {
         }
     }).on('changeDate', e=>{
         if(!e.date)return;
-        dayPicker.value=onwardCalendarDate(e.date);filter(dayPicker.value);
+        dayPicker.value=e.dates?.length ? onwardCalendarDate(e.date) : '';filter(dayPicker.value);
     });
     dayPicker.addEventListener('change',()=>{
         const key=dayPicker.value;
         if(key) {
             const [y,m,d]=key.split('-').map(Number);
             grid.datepicker('setDate',new Date(y,m-1,d));
-        } else grid.datepicker('clearDates');
+        } else { grid.datepicker('clearDates'); dayPicker.value=''; }
         filter(key);
     });
     pane.querySelector('#owCalToday').addEventListener('click',()=>{
@@ -205,7 +205,7 @@ function initCalendar() {
         dayPicker.dispatchEvent(new Event('change'));
     });
     pane.querySelector('#owCalAll').addEventListener('click',()=>{
-        dayPicker.value='';grid.datepicker('clearDates');filter('');
+        grid.datepicker('clearDates');dayPicker.value='';filter('');
     });
     for(const button of pane.querySelectorAll('[data-ow-reminder]'))
         button.addEventListener('click',e=>showCalendarReminderModal(Number(button.dataset.owReminder),e));

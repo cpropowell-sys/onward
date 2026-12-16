@@ -16,7 +16,7 @@
 <p class="notice">Sample visit only. No messages, bookings or reminders will be sent.</p>
 <div class="columns">
 <section class="thread" aria-labelledby="subject">
-<div class="heading"><div><p>North Coast Auto</p><h2 id="subject">Tire rotation</h2></div><span class="tag">For review</span></div>
+<div class="heading"><div><p>North Coast Auto</p><h2 id="subject">Tire rotation</h2></div><span class="tag" id="replyState">For review</span></div>
 <div class="conversation">
 <p class="byline"><b>Sam · Service advisor</b> <time>10:15 AM</time></p>
 <div class="bubble">Hi Maya, we checked your Tacoma. The front tires are wearing a little faster than the rear tires. A rotation helps them wear more evenly.</div>
@@ -24,14 +24,13 @@
 <div id="reply" class="bubble outgoing" hidden></div>
 </div>
 <div class="decision">
-<h3>Preview your reply</h3>
+<div class="decision-heading"><h3>Preview your reply</h3><button type="button" id="reset" hidden>Clear reply</button></div>
+<p id="feedback" role="status">Choose a response to see what the shop would receive.</p>
 <div class="actions">
 <button type="button" data-action="request">Ask for times</button>
 <button type="button" data-action="snooze">Remind me in 7 days</button>
 <button type="button" data-action="ack">Already handled</button>
 </div>
-<p id="feedback" role="status">Choose a response to see what the shop would receive.</p>
-<button type="button" id="reset" hidden>Clear reply</button>
 </div>
 </section>
 <aside>

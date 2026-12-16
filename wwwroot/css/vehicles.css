@@ -69,3 +69,5 @@
 #desk .ow-tile .ow-motor img{border:1px solid var(--ow-line)}
 #desk .ow-tile .ow-motor-unavailable{min-height:62px}
 @media(max-width:660px){#desk .ow-tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}.ow-make-filter{flex:1;min-width:0}.ow-find{width:100%}.ow-tile-identity{font-size:13px}}
+
+#desk .ow-tile .ow-photo-caption{min-block-size:2.6em}

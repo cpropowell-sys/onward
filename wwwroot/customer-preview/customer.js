@@ -10,6 +10,7 @@ function showReply(key){
     const choice=responses[key];
     get('reply').textContent=choice?choice[0]:'';
     get('reply').hidden=get('reset').hidden=!choice;
+    get('replyState').textContent=choice?choice[1]:'For review';
     get('stage').textContent=choice?'Preview · '+choice[1]:'Waiting for your reply';
     get('feedback').textContent=choice?'Not sent. '+choice[2]:'Choose a response to see what the shop would receive.';
     actions.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.action===key)));
@@ -20,4 +21,7 @@ showReply('');
 const tips={apple:'On iPhone, use Share in Safari to bookmark the visit.',android:'On Android, open the Chrome menu and tap the star to bookmark the visit.',other:'Use your browser’s bookmark option to keep the visit handy.'};
 get('device').onchange=()=>{get('tip').textContent=tips[get('device').value]||''};
 get('device').value='';
-document.documentElement.dataset.bsTheme=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+const colorMode=window.matchMedia('(prefers-color-scheme: dark)');
+const syncTheme=()=>{document.documentElement.dataset.bsTheme=colorMode.matches?'dark':'light'};
+syncTheme();
+colorMode.addEventListener?.('change',syncTheme);
