@@ -2,7 +2,9 @@
 
 Onward's existing reminder simulation is local. The optional Twilio connection check is a separate, manual test behind administrator sign-in. It never accepts a customer number or a message to send.
 
-## Railway setup
+**New Twilio trial accounts:** Start with [Try out SMS](https://www.twilio.com/docs/usage/trials/try-out-sms) in the Twilio Console. Send a built-in appointment reminder to your own verified phone. This checks Twilio delivery, not Onward. The [new Twilio Console cannot create legacy test credentials](https://www.twilio.com/docs/iam/test-credentials). If you do not already have a Test Account SID and Test Auth Token, skip the Railway connection check below. Do not use live credentials in their place.
+
+## Railway setup with existing legacy test credentials
 
 1. Use a [separate Railway staging environment](https://docs.railway.com/environments) with a fresh service data volume and no customer records. Deploy this branch there and enable Onward sign-in; make sure signed-out visitors cannot open the automation planner. Keep production configuration and access unchanged.
 2. In the Twilio Console, open [Test Credentials](https://www.twilio.com/docs/iam/test-credentials). Use the **test** Account SID and **test** Auth Token, not the live credentials.
