@@ -42,7 +42,11 @@
                 <input type="search" id="owFindCar" aria-label="Search vehicles and models" placeholder="Plate, year, make, model or trim" autocomplete="off">
                 <kbd>/</kbd>
             </label>
-            <select id="owBrandFilter" class="form-select" aria-label="Filter by make"><option value="">All makes</option></select>
+            <div class="ow-make-filter">
+                <span id="owMakeMark" aria-hidden="true"></span>
+                <select id="owBrandFilter" class="form-select" aria-label="Filter by make"><option value="">All makes</option></select>
+            </div>
+            <button type="button" id="owClearPicker" class="btn btn-outline-secondary" hidden>Clear filters</button>
         </div>
         <div class="ow-modes">
             @if (active.Count > 0) {
@@ -53,7 +57,7 @@
         </div>
         <div class="ow-tiles" id="owTiles"></div>
         <div class="ow-picker-foot">
-            <a href="/vehicle-photos/credits.html" class="ow-photo-credit">Reference photo credits</a>
+            <a href="/vehicle-photos/credits.html" class="ow-photo-credit">Photo and logo credits</a>
             <button type="button" id="owMoreCars" hidden>Show more</button>
             <button type="button" id="owManual">Enter vehicle manually <i class="bi bi-arrow-right"></i></button>
         </div>

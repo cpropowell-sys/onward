@@ -24,6 +24,8 @@ Use one filled primary action per decision, with quieter alternatives. Use visib
 
 ## Vehicles
 
+Show actual manufacturer marks as small, decorative identifiers alongside the visible make name, below the model on cards. Keep missing marks hidden, never substitute initials. Keep maker identity separate from year, model and trim. See the photo and logo credits page for assets and sources. Use flat borders, neutral surface colors, and a contrasting keyboard outline instead of tinted glows. 
+
 Use OnwardUI in wwwroot/js/vehicles.js and its companion vehicles.css. Model cards use licensed real reference photos, with the pictured year and trim stated. A specified year only matches a photo of that model year. The pictured trim may differ from the saved trim, so the photo is not the customer's exact vehicle. For missing photos, keep the text and omit the illustration. Record every photo’s source, photographer, license and edits in wwwroot/vehicle-photos/credits.html. The label, plate and vehicle ID identify a car.
 
 Keep the intake sequence year, make, model, trim, then plate. Show saved trims in vehicle labels. Allow an unknown trim and treat suggestions as examples only.

@@ -1,16 +1,16 @@
 /* Shared shop surfaces */
-:root{--ow-action:#115840;--ow-action-hover:#0c412f;--ow-focus:#279976;--ow-radius:10px;--ow-panel:16px;--ow-gap:12px;--ow-field:44px;--ow-motion:160ms;--ow-font:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;--ow-ink:#192e28;--ow-muted:#66766f;--ow-page:#f6f8f6;--ow-line:#dee5e1;--ow-paper:#fff;--ow-accent:#146349;--ow-tint:#e5f4eb;--ow-rail:216px}
-[data-bs-theme=dark]{--ow-ink:#e6eee9;--ow-muted:#a2b5ad;--ow-page:#101916;--ow-line:#30453d;--ow-paper:#192620;--ow-accent:#9cd9b9;--ow-tint:#243e31}
+:root{--ow-action:#115840;--ow-action-hover:#0c412f;--ow-focus:#334155;--ow-radius:10px;--ow-panel:16px;--ow-gap:12px;--ow-field:44px;--ow-motion:160ms;--ow-font:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;--ow-ink:#182126;--ow-muted:#52616a;--ow-page:#f7f8fa;--ow-line:#dce1e6;--ow-paper:#fff;--ow-accent:#146349;--ow-tint:#edf0f3;--ow-rail:216px}
+[data-bs-theme=dark]{--ow-ink:#e6eee9;--ow-muted:#a2b5ad;--ow-page:#15181b;--ow-line:#353d45;--ow-paper:#1e2227;--ow-accent:#9cd9b9;--ow-tint:#2b333a;--ow-focus:#d4dde8}
 @media screen{
 body{font:15px/1.5 var(--ow-font);color:var(--ow-ink);background:var(--ow-page);--bs-link-color-rgb:24,119,84;--bs-primary-rgb:19,104,76;--bs-border-color:var(--ow-line)}
 body :is(.btn,.form-control,.form-select,.input-group-text){border-radius:var(--ow-radius);font-size:14px;min-height:39px}
 body .btn{font-weight:550;transition:background-color .16s,border-color .16s,box-shadow .16s}
 body :is(.btn-primary,.btn-success){--bs-btn-bg:var(--ow-action);--bs-btn-border-color:#115840;--bs-btn-hover-bg:var(--ow-action-hover);--bs-btn-hover-border-color:#0c412f;--bs-btn-active-bg:#0a3c2b;--bs-btn-disabled-bg:#69877a;--bs-btn-disabled-border-color:#69877a;color:white}
 body :is(.btn-outline-primary,.btn-outline-success){--bs-btn-color:var(--ow-accent);--bs-btn-border-color:var(--ow-line);--bs-btn-hover-bg:#155b45;--bs-btn-hover-border-color:#155b45;--bs-btn-active-bg:#155b45;--bs-btn-active-border-color:#155b45}
-body :is(.form-control,.form-select):focus{border-color:#41967a;box-shadow:0 0 0 3px #21886121}
+body :is(.form-control,.form-select):focus{border-color:var(--ow-focus);box-shadow:none;outline:2px solid var(--ow-focus);outline-offset:2px}
 body .form-check-input:checked{background-color:#177753;border-color:#177753}
 body .form-group>label,body .modal-body label:not(.form-check-label):not(.btn),.ow-builder label,#owReview label{display:block;font-weight:600;font-size:13px;margin:13px 0 6px}
-body .modal-content,body .dropdown-menu,body .swal2-popup{background:var(--ow-paper);color:var(--ow-ink);border:1px solid var(--ow-line);border-radius:18px;box-shadow:0 18px 70px #001f1921}
+body .modal-content,body .dropdown-menu,body .swal2-popup{background:var(--ow-paper);color:var(--ow-ink);border:1px solid var(--ow-line);border-radius:18px;box-shadow:0 14px 40px rgb(15 23 42 / 9%)}
 body .modal-header,body .modal-footer{padding:18px 24px}
 body .modal-body{padding:22px 24px}
 body .modal-title,body .ow-work h2,body .ow-admin h2{font-size:20px;font-weight:650;letter-spacing:-.035em}
@@ -23,7 +23,7 @@ body .table thead th{font-size:13px;font-weight:600}
 body :is(.card,.list-group,.accordion){--bs-card-bg:var(--ow-paper);--bs-card-border-color:var(--ow-line);--bs-card-border-radius:14px;--bs-list-group-bg:var(--ow-paper);--bs-list-group-border-color:var(--ow-line);--bs-list-group-border-radius:12px;--bs-accordion-active-bg:var(--ow-tint);--bs-accordion-active-color:var(--ow-accent);--bs-accordion-border-radius:12px}
 body .list-group-item{padding:12px 15px;font-size:14px}
 body .accordion-button{font-size:15px;font-weight:550}
-body .lubelogger-navbar-container{background:var(--ow-paper);border-bottom:1px solid var(--ow-line);box-shadow:0 3px 14px #14271e05;padding:4px 22px 12px}
+body .lubelogger-navbar-container{background:var(--ow-paper);border-bottom:1px solid var(--ow-line);box-shadow:none;padding:4px 22px 12px}
 body .lubelogger-navbar-container hr{display:none}
 body .lubelogger-navbar .nav-link{color:var(--ow-muted);font-size:14px;font-weight:550;border-radius:var(--ow-radius)}
 body .lubelogger-navbar .nav-link.active,body .lubelogger-navbar .nav-link:hover{background:var(--ow-tint);color:var(--ow-accent)}
@@ -32,7 +32,7 @@ body .taskCard{box-shadow:none;border:1px solid var(--ow-line);background:var(--
 body .taskCard-title{font-size:17px;font-weight:600}
 body .display-6{font-size:26px;letter-spacing:-.04em;font-weight:620}
 .ow-login{padding:32px 16px}
-.ow-signin{padding:38px;max-width:420px;width:100%;border:1px solid var(--ow-line);background:var(--ow-paper);border-radius:20px;box-shadow:0 22px 60px #1236290d}
+.ow-signin{padding:38px;max-width:420px;width:100%;border:1px solid var(--ow-line);background:var(--ow-paper);border-radius:20px;box-shadow:0 8px 28px rgb(15 23 42 / 7%)}
 .ow-signin h1{font-weight:650;font-size:26px;letter-spacing:-.045em;margin:26px 0 18px}
 .ow-signin .btn-primary{width:100%;min-height:var(--ow-field)}
 /* Persistent navigation and service desk */
@@ -74,8 +74,8 @@ body #desk{padding:0;color:var(--ow-ink);--paper:var(--ow-paper);--line:var(--ow
 #desk .desk-welcome{background:#103b30;border-radius:18px}
 #desk .desk-welcome p{color:#d5e7df}
 #desk .desk-guide>div{box-shadow:none}
-#desk #owReview{margin:0 0 0 auto;width:min(100%,445px);height:100dvh;max-height:none;max-width:none;padding:30px;border:0;border-left:1px solid var(--ow-line);background:var(--ow-paper);color:var(--ow-ink);overflow-wrap:anywhere;box-shadow:-15px 0 55px #10251e13}
-#owReview::backdrop{background:#0d221c55}
+#desk #owReview{margin:0 0 0 auto;width:min(100%,445px);height:100dvh;max-height:none;max-width:none;padding:30px;border:0;border-left:1px solid var(--ow-line);background:var(--ow-paper);color:var(--ow-ink);overflow-wrap:anywhere;box-shadow:-8px 0 28px rgb(15 23 42 / 8%)}
+#owReview::backdrop{background:rgb(15 23 42 / 22%)}
 #owReview[open]{animation:owSlide .21s ease-out}
 @keyframes owSlide{from{transform:translateX(35px);opacity:.5}}
 .ow-review-head,.ow-buttons{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:24px;color:var(--ow-muted)}
@@ -121,8 +121,8 @@ body #desk{padding:0;color:var(--ow-ink);--paper:var(--ow-paper);--line:var(--ow
 .ow-combo>input{padding-right:40px}
 .ow-combo>input::-webkit-inner-spin-button{appearance:none}
 .ow-combo>button{position:absolute;top:0;right:0;height:100%;width:40px;border:0;background:none;color:var(--ow-muted)}
-.ow-options{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:20;background:var(--ow-paper);border:1px solid var(--ow-line);box-shadow:0 10px 30px #172c2221;border-radius:11px;padding:6px;max-height:min(210px,32vh);overflow:auto;font-size:14px}
-.ow-options [role=option]{padding:10px 12px;border-radius:7px;cursor:pointer}
+.ow-options{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:20;background:var(--ow-paper);border:1px solid var(--ow-line);box-shadow:0 8px 24px rgb(15 23 42 / 9%);border-radius:11px;padding:6px;max-height:min(210px,32vh);overflow:auto;font-size:14px}
+.ow-options [role=option]{min-height:44px;padding:8px 12px;border-radius:7px;cursor:pointer}
 .ow-options [role=option]:hover,.ow-options [aria-selected=true]{background:var(--ow-tint);color:var(--ow-accent)}
 @media(max-width:1170px){
 #desk .desk-columns{display:none}
@@ -182,3 +182,9 @@ body :is(.form-control,.form-select),#desk .desk-tools input{font-size:16px}
 #owReview #owWatchVideo{display:inline-block;margin-top:4px;text-decoration:underline;text-underline-offset:3px}
 #owReview [hidden]{display:none!important}
 #owReview :focus-visible{outline:2px solid var(--ow-focus);outline-offset:2px}
+
+/* Flat hierarchy with a high-contrast focus ring and no colored shadows. */
+#desk button:focus-visible,#desk a:focus-visible,.ow-rail a:focus-visible,.ow-intake button:focus-visible{outline:2px solid var(--ow-focus);outline-offset:2px}
+#desk #owReview dl{display:grid;grid-template-columns:4rem minmax(0,1fr);align-items:baseline;gap:0 10px}
+#desk #owReview dl dt,#desk #owReview dl dd{margin:0;padding:9px 0;border-bottom:1px solid var(--ow-line);overflow-wrap:anywhere}
+#desk .desk-stats button{min-height:44px}

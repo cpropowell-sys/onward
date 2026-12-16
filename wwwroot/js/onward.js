@@ -213,21 +213,26 @@ function onwardReview(d) {
 
 const onwardCommon = {
     Honda:'Accord|Civic|CR-V|HR-V|Pilot|Odyssey|Ridgeline|Fit|Passport',
-    Toyota:'Camry|Corolla|Prius|RAV4|Tacoma|Tundra|Highlander|4Runner|Sienna|Sequoia',
-    Ford:'F-150|F-250|F-350|Mustang|Explorer|Escape|Expedition|Transit|Ranger|Bronco|Maverick',
-    Chevrolet:'Silverado 1500|Silverado 2500|Malibu|Colorado|Tahoe|Suburban|Equinox|Camaro|Corvette',
+    Toyota:'Camry|Corolla|Corolla Cross|Prius|RAV4|Tacoma|Tundra|Highlander|4Runner|Sienna|Sequoia',
+    Ford:'F-150|F-250|F-350|Mustang|Explorer|Escape|Expedition|Transit|Ranger|Bronco|Bronco Sport|Maverick',
+    Chevrolet:'Silverado 1500|Silverado 2500|Malibu|Colorado|Tahoe|Suburban|Equinox|Traverse|Trax|Blazer|Camaro|Corvette',
     Nissan:'Altima|Sentra|Maxima|Frontier|Titan|Rogue|Pathfinder|Versa|Leaf',
     Jeep:'Wrangler|Grand Cherokee|Cherokee|Gladiator|Compass',
-    Hyundai:'Sonata|Elantra|Tucson|Santa Fe|Kona|Palisade',
-    Kia:'Optima|Soul|Sportage|Sorento|Telluride|Forte',
-    Subaru:'Outback|Forester|Impreza|Crosstrek|WRX|Legacy',
+    Hyundai:'Sonata|Elantra|Tucson|Santa Fe|Kona|Palisade|Santa Cruz|IONIQ 5|IONIQ 6',
+    Kia:'Optima|Soul|Sportage|Sorento|Telluride|Forte|K4|K5|Carnival|EV6|EV9',
+    Subaru:'Outback|Forester|Impreza|Crosstrek|WRX|Legacy|Ascent|BRZ|Solterra',
     Lexus:'RX 350|ES 350|IS 250|GX 460|RX 450h',
     Tesla:'Model 3|Model Y|Model S|Model X|Cybertruck',
     GMC:'Sierra 1500|Yukon|Canyon|Acadia|Terrain',
     Ram:'1500|2500|3500|ProMaster', Dodge:'Charger|Challenger|Durango|Grand Caravan|Ram 1500',
-    Mazda:'Mazda3|Mazda6|CX-5|CX-30|MX-5', Volkswagen:'Golf|Jetta|Passat|Tiguan|Atlas'
+    Mazda:'Mazda3|Mazda6|CX-5|CX-30|CX-50|CX-70|CX-90|MX-5', Volkswagen:'Golf|GTI|Jetta|Passat|Tiguan|Atlas|Taos|ID.4|ID. Buzz',
+    Acura:'Integra|TLX|MDX|RDX|ZDX', Audi:'A3|A4|A5|A6|Q3|Q5|Q7|Q8', BMW:'330i|M3|430i|530i|X1|X3|X5|X7|i4|iX',
+    'Mercedes-Benz':'C 300|E 350|S 500|GLA 250|GLB 250|GLC 300|GLE 350|GLS 450|Sprinter',
+    Volvo:'S60|V60|XC40|XC60|XC90|EX30|EX90', Rivian:'R1S|R1T', Cadillac:'CT4|CT5|XT4|XT5|XT6|Escalade|Lyriq',
+    Buick:'Enclave|Encore|Encore GX|Envision|Envista', Genesis:'G70|G80|G90|GV60|GV70|GV80',
+    Mitsubishi:'Outlander|Outlander Sport|Eclipse Cross|Mirage', Infiniti:'Q50|QX50|QX55|QX60|QX80', Lincoln:'Corsair|Nautilus|Aviator|Navigator'
 };
-const onwardMakes = [...Object.keys(onwardCommon),...'Acura|Alfa Romeo|Aston Martin|Audi|Bentley|BMW|Buick|Cadillac|Chrysler|Daewoo|Ferrari|Fiat|Genesis|Hummer|Infiniti|Isuzu|Jaguar|Lamborghini|Land Rover|Lincoln|Lucid|Maserati|Mercedes-Benz|Mercury|MINI|Mitsubishi|Oldsmobile|Polestar|Pontiac|Porsche|Rivian|Saab|Saturn|Scion|Smart|Suzuki|Volvo'.split('|')];
+const onwardMakes = [...new Set([...Object.keys(onwardCommon),...'Acura|Alfa Romeo|Aston Martin|Audi|Bentley|BMW|Buick|Cadillac|Chrysler|Daewoo|Ferrari|Fiat|Genesis|Hummer|Infiniti|Isuzu|Jaguar|Lamborghini|Land Rover|Lincoln|Lucid|Maserati|Mercedes-Benz|Mercury|MINI|Mitsubishi|Oldsmobile|Polestar|Pontiac|Porsche|Rivian|Saab|Saturn|Scion|Smart|Suzuki|Volvo'.split('|')])];
 const onwardModels = new Map();
 function onwardMatches(list, query) {
     const key = onwardKey(query);
@@ -279,10 +284,12 @@ function onwardCombo(input, options) {
         matches.forEach((text,i)=>{
             const item=document.createElement('div');
             item.id=list.id+'-'+i;
+            item.dataset.value=text;
+            item.setAttribute('aria-selected','false');
             item.setAttribute('role','option');
             item.textContent=text;
             if(input.id==='inputMake') item.prepend(OnwardUI.makeBadge(text));
-            if(input.id==='inputModel') item.prepend(OnwardUI.car(input.closest('.ow-intake').querySelector('#inputMake').value,text,input.closest('.ow-intake').querySelector('#inputYear').value||'unknown'));
+            if(input.id==='inputModel') item.prepend(OnwardUI.makeBadge(input.closest('.ow-intake').querySelector('#inputMake').value));
             item.onmousedown=e=>e.preventDefault();
             item.onclick=()=>select(text);
             list.append(item);
@@ -302,7 +309,7 @@ function onwardCombo(input, options) {
     input.addEventListener('keydown',e=>{
         if (e.ctrlKey || e.metaKey) return;
         if(e.key==='Escape' && !list.hidden){ e.stopPropagation();hide();return; }
-        if(e.key==='Enter' && !list.hidden){e.preventDefault();if(current>=0)select(list.children[current].textContent);else hide();return;}
+        if(e.key==='Enter' && !list.hidden){e.preventDefault();if(current>=0)select(list.children[current].dataset.value);else hide();return;}
         if(!['ArrowDown','ArrowUp'].includes(e.key))return;
         e.preventDefault();
         if(list.hidden)show(true);

@@ -1,6 +1,6 @@
 /* Onward vehicle library. Shared theme tokens live in onward.css. */
 .ow-motor{display:inline-flex;align-items:center;width:72px;flex:none;vertical-align:middle}
-.ow-marque{display:inline-flex;align-items:center;justify-content:center;flex:none;font:720 10px/1 var(--ow-font);letter-spacing:-.03em;border-radius:7px;color:var(--ow-accent);background:var(--ow-tint);min-width:29px;height:24px;padding:0 4px}
+.ow-marque{display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:26px;border:1px solid var(--ow-line);border-radius:6px;background:#fff;padding:3px}.ow-marque[hidden]{display:none!important}.ow-marque img{display:block;max-width:100%;width:auto;height:auto;max-height:18px}.ow-marque-ford,.ow-marque-jeep,.ow-marque-gmc{width:38px}
 #desk .ow-picker{margin:0 0 26px}
 .ow-picker-bar,.ow-modes,.ow-picker-foot,.ow-intake-heading,.ow-next,.ow-car-cell,.ow-selected-car,.ow-options [role=option],#owVehicle{display:flex;align-items:center;gap:var(--ow-gap)}
 .ow-picker-bar{flex-wrap:wrap}
@@ -11,14 +11,15 @@
 .ow-find kbd{padding:2px 7px;border-radius:5px;background:var(--ow-page);border:1px solid var(--ow-line);color:var(--ow-muted)}
 #desk #owBrandFilter{width:160px;min-height:var(--ow-field)}
 .ow-modes{margin:16px 0 12px;gap:6px}
-#desk .ow-modes button,#desk .ow-picker-foot button{background:none;border:0;padding:8px 10px;min-height:36px;font-size:13px;color:var(--ow-muted)}
+#desk .ow-modes button,#desk .ow-picker-foot button{background:none;border:0;padding:8px 10px;min-height:44px;font-size:14px;color:var(--ow-muted)}
 #desk .ow-modes button[aria-pressed=true],#desk .ow-modes button:hover,#desk .ow-picker-foot button:hover{color:var(--ow-accent);background:var(--ow-tint)}
 #desk .ow-modes button:only-of-type{padding-left:0;background:transparent}
 #owFound{margin-left:auto;color:var(--ow-muted);font-size:13px}
 .ow-tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--ow-gap)}
-#desk .ow-tile{display:flex;flex-direction:column;gap:3px;min-width:0;align-items:stretch;text-align:left;padding:14px;background:var(--ow-paper);border:1px solid var(--ow-line);border-radius:var(--ow-panel);color:var(--ow-ink);transition:transform var(--ow-motion),box-shadow var(--ow-motion),border-color var(--ow-motion)}
-#desk .ow-tile:hover,#desk .ow-tile:focus-visible{box-shadow:0 6px 20px #14382910;border-color:var(--ow-focus);transform:translateY(-2px)}
-#desk .ow-tile:active{transform:scale(.985)}
+#desk .ow-tile{display:flex;flex-direction:column;gap:3px;min-width:0;align-items:stretch;text-align:left;padding:14px;background:var(--ow-paper);border:1px solid var(--ow-line);border-radius:var(--ow-panel);color:var(--ow-ink);transition:border-color var(--ow-motion)}
+#desk .ow-tile:hover{border-color:var(--ow-focus);background:var(--ow-paper)}
+#desk .ow-tile:focus-visible{outline:2px solid var(--ow-focus);outline-offset:2px}
+
 .ow-tile-top,.ow-tile-sub{font-size:12px;font-weight:540;color:var(--ow-muted);overflow-wrap:anywhere}
 .ow-tile-top{display:flex;align-items:center;gap:6px}
 .ow-tile-top i{margin-left:auto;color:var(--ow-accent)}
@@ -55,3 +56,15 @@
 #desk .ow-tile .ow-motor-unavailable{align-items:center;min-height:62px;border-block:1px solid var(--ow-line)}
 .ow-photo-credit{margin-right:auto;color:var(--ow-muted);font-size:14px;text-underline-offset:3px}
 .ow-picker-foot{flex-wrap:wrap}
+
+.ow-make-filter{display:flex;gap:6px;align-items:center}
+#owMakeMark:empty,#owMakeMark:has(.ow-marque[hidden]){display:none}
+#desk #owClearPicker[hidden]{display:none!important}
+#desk #owClearPicker{min-height:44px}
+.ow-tile-identity{display:flex;align-items:center;gap:7px;min-width:0;color:var(--ow-muted);font-size:14px;overflow-wrap:anywhere}
+.ow-tile-identity i{margin-left:auto;color:var(--ow-accent)}
+#desk .ow-tile strong{font-size:17px}
+#desk .ow-tile .ow-motor{margin:0 0 6px}
+#desk .ow-tile .ow-motor img{border:1px solid var(--ow-line)}
+#desk .ow-tile .ow-motor-unavailable{min-height:62px}
+@media(max-width:660px){#desk .ow-tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}.ow-make-filter{flex:1;min-width:0}.ow-find{width:100%}.ow-tile-identity{font-size:13px}}

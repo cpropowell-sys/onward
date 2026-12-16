@@ -42,12 +42,22 @@ const OnwardUI = (() => {
         if (/^(crv|hrv|pilot|passport|rav4|highlander|4runner|sequoia|explorer|escape|expedition|bronco|tahoe|suburban|equinox|rogue|pathfinder|wrangler|grandcherokee|cherokee|compass|tucson|santafe|kona|palisade|sportage|sorento|telluride|outback|forester|crosstrek|rx|gx|nx|model[xy]|yukon|acadia|terrain|durango|cx|tiguan|atlas|blazer|x[1-7]|q[3-8]|traverse)/.test(k)) return 'suv';
         return 'sedan';
     }
+    const makeLogos = {"acura":"acura.svg","alfaromeo":"alfaromeo.svg","astonmartin":"astonmartin.svg","audi":"audi.svg","bentley":"bentley.svg","bmw":"bmw.svg","buick":"buick.png","cadillac":"cadillac.svg","chevrolet":"chevrolet.svg","chrysler":"chrysler.svg","daewoo":"daewoo.png","dodge":"dodge.png","ferrari":"ferrari.svg","fiat":"fiat.svg","ford":"ford.svg","genesis":"genesis.svg","gmc":"gmc.png","honda":"honda.svg","hummer":"hummer.svg","hyundai":"hyundai.svg","infiniti":"infiniti.svg","isuzu":"isuzu.svg","jaguar":"jaguar.svg","jeep":"jeep.svg","kia":"kia.svg","lamborghini":"lamborghini.svg","landrover":"landrover.svg","lexus":"lexus.png","lincoln":"lincoln.svg","lucid":"lucid.svg","maserati":"maserati.svg","mazda":"mazda.svg","mercedesbenz":"mercedesbenz.svg","mercury":"mercury.png","mini":"mini.svg","mitsubishi":"mitsubishi.svg","nissan":"nissan.svg","oldsmobile":"oldsmobile.png","polestar":"polestar.svg","pontiac":"pontiac.png","porsche":"porsche.svg","ram":"ram.svg","rivian":"rivian.svg","saab":"saab.png","saturn":"saturn.svg","scion":"scion.png","smart":"smart.svg","subaru":"subaru.svg","suzuki":"suzuki.svg","tesla":"tesla.svg","toyota":"toyota.svg","volkswagen":"volkswagen.svg","volvo":"volvo.svg"};
     function makeBadge(make) {
         const badge=document.createElement('span');
         badge.className='ow-marque';
         badge.setAttribute('aria-hidden','true');
-        const codes={chevrolet:'CH',toyota:'TY',tesla:'TS',volkswagen:'VW',mercedesbenz:'MB',honda:'HN',hyundai:'HY',subaru:'SB',nissan:'NS',ford:'FD',lexus:'LX',mazda:'MZ',landrover:'LR'};
-        badge.textContent=codes[onwardKey(make)] || make.slice(0,3).toUpperCase();
+        const slug=onwardKey(make), filename=Object.hasOwn(makeLogos,slug)?makeLogos[slug]:null;
+        if (!filename) { badge.hidden=true; return badge; }
+        badge.className+=' ow-marque-'+slug;
+        const image=document.createElement('img');
+        image.src='/vehicle-makes/'+filename;
+        image.alt='';
+        image.width=28;
+        image.height=20;
+        image.decoding='async';
+        image.onerror=()=>{badge.hidden=true};
+        badge.append(image);
         return badge;
     }
     function photoFor(make,model,year='',trim='') {
@@ -136,7 +146,7 @@ const OnwardUI = (() => {
         const key=onwardKey(make+model);
         if(!make || !model)return [];
         const known=records.filter(v=>onwardKey(v.make+v.model)===key && v.year===String(year)).map(v=>v.trim).filter(Boolean);
-        const options=modelTrims[key]?.split('|') || ['Base','Sport','Limited','Premium','Touring'];
+        const options=modelTrims[key]?.split('|') || [];
         return Array.from(new Map([...known,...options].map(t=>[onwardKey(t),t])).values());
     }
     function matchCars(records,query,make) {
@@ -168,6 +178,7 @@ const OnwardUI = (() => {
         const input=el('owFindCar'),brand=el('owBrandFilter'),tiles=el('owTiles'),more=el('owMoreCars');
         const modes=desk.querySelectorAll('[data-mode]');
         const makes=new Map();
+        for(const make of onwardMakes) makes.set(onwardKey(make),make);
         for(const v of models.values()) makes.set(onwardKey(v.make),v.make);
         for(const m of [...makes.values()].sort())brand.add(new Option(m,m));
         let mode=saved.size?'saved':'catalog', limit=saved.size?6:12;
@@ -176,6 +187,8 @@ const OnwardUI = (() => {
             const q=input.value, year=q.match(/\b(?:19|20)\d{2}\b/)?.[0] || '';
             const matches=matchCars(Array.from(isSaved?saved.values():models.values()),isSaved?q:q.replace(year,''),brand.value);
             const visible=matches.slice(0,limit);
+            el('owMakeMark').replaceChildren(makeBadge(brand.value));
+            el('owClearPicker').hidden=!q.trim()&&!brand.value;
             for(const btn of modes)btn.setAttribute('aria-pressed',String(btn.dataset.mode===mode));
             tiles.replaceChildren();
             for(const item of visible){
@@ -183,15 +196,16 @@ const OnwardUI = (() => {
                 button.className='ow-tile';
                 button.type='button';
                 const top=document.createElement('span'),name=document.createElement('strong'),detail=document.createElement('span');
-                top.className='ow-tile-top';
+                top.className='ow-tile-identity';
                 top.append(makeBadge(item.make),document.createTextNode(item.make));
                 name.textContent=[item.model,item.trim].filter(Boolean).join(' ');
                 detail.className='ow-tile-sub';
                 detail.textContent=isSaved ? [item.year,item.plate].filter(Boolean).join(' · ') : (year?year+' · ':'')+'Add vehicle';
                 const icon=document.createElement('i');
                 icon.className='bi '+(isSaved?'bi-arrow-up-right':'bi-plus-lg');
+                icon.setAttribute('aria-hidden','true');
                 top.append(icon);
-                button.append(top,car(item.make,item.model,(isSaved ? item.year || 'unknown' : year),item.trim,true),name,detail);
+                button.append(car(item.make,item.model,(isSaved ? item.year || 'unknown' : year),item.trim,true),name,top,detail);
                 button.onclick=()=>{
                     if (!isSaved) return showAddVehicleModal({make:item.make,model:item.model,year});
                     if (item.unplanned) return location.assign('/Vehicle/Index?vehicleId='+Number(item.id)+'&tab=reminder&action=new-reminder');
@@ -207,12 +221,14 @@ const OnwardUI = (() => {
                 empty.onclick=()=>{if(isSaved){mode='catalog';render();}else el('owManual').click();};
                 tiles.append(empty);
             }
-            el('owFound').textContent=matches.length>limit?visible.length+' of '+matches.length:matches.length+' '+(matches.length===1?'match':'matches');
+            const count=matches.length>limit?visible.length+' of '+matches.length:matches.length+' '+(matches.length===1?'match':'matches');
+            el('owFound').textContent=brand.value?brand.value+' · '+count:count;
             more.hidden=matches.length<=limit;
         }
-        function restart(){limit=saved.size?6:12;render();}
+        function restart(){limit=mode==='saved'?6:12;render();}
         input.oninput=restart;
         brand.onchange=restart;
+        el('owClearPicker').onclick=()=>{input.value='';brand.value='';restart();input.focus()};
         modes.forEach(b=>b.onclick=()=>{mode=b.dataset.mode;restart();});
         el('owManual').onclick=()=>showAddVehicleModal({make:brand.value,year:input.value.match(/\b(?:19|20)\d{2}\b/)?.[0]||''});
         input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const first=tiles.querySelector('button'); if(tiles.children.length===1)first?.click();else first?.focus();}};
