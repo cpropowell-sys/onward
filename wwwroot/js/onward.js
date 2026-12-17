@@ -64,12 +64,12 @@ async function onwardLibrary(templateIndex=null,vehicleId=null) {
         el('owTitle').textContent=template?.[0]||'Choose a service';
         el('owReason').textContent=template?.[1]||'Try another search to find a template.';
         use.disabled=!cars.value||!template;
-        const display=cars.value?cars.selectedOptions[0].textContent.split(' · ')[0]:'vehicle';
+        const display=cars.value?cars.selectedOptions[0].textContent.split(' · ')[0].trim():'vehicle';
         const voice=onwardSavedVoice();
         const owner=onwardLine(voice.owner,45);
-        const greeting=owner?'Hi there, it’s '+owner+' from the shop.':'Hi there,';
+        const greeting=owner?'Hi, it’s '+owner+' from the shop.':'Hi!';
         el('owSampleText').textContent=template
-            ? greeting+' Your '+display+' is coming up on '+template[0].toLowerCase()+'. '+template[1]+' Want me to help find a time?'
+            ? greeting+' A reminder for your '+display+': '+template[0]+'. '+template[1]+' Want to review the timing together?'
             : 'Select a template for a sample message.';
     }
     function render() {

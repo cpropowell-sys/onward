@@ -143,6 +143,7 @@ namespace CarCareTracker.Controllers
             }).ToList();
             return PartialView("_GarageDisplay", vehicleViewModels);
         }
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public IActionResult Calendar()
         {
             var vehiclesStored = _dataAccess.GetVehicles();
@@ -150,17 +151,29 @@ namespace CarCareTracker.Controllers
             {
                 vehiclesStored = _userLogic.FilterUserVehicles(vehiclesStored, GetUserID());
             }
-            var reminders = _vehicleLogic.GetReminders(vehiclesStored, true);
+            var activeVehicles = vehiclesStored.Where(v => string.IsNullOrWhiteSpace(v.SoldDate)).ToList();
+            var reminders = _vehicleLogic.GetReminders(activeVehicles, true)
+                .Where(r => r.Date != default).ToList();
             return PartialView("_Calendar", reminders);
         }
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public IActionResult ViewCalendarReminder(int reminderId)
         {
+            var unavailable = OperationResponse.Failed("This calendar reminder is unavailable. Refresh the calendar to see current reminders.");
+            if (reminderId <= 0) return Json(unavailable);
             var existingReminder = _reminderRecordDataAccess.GetReminderRecordById(reminderId);
-            //security check
+            if (existingReminder is null || existingReminder.Id != reminderId || existingReminder.VehicleId <= 0)
+                return Json(unavailable);
+
+            // Preserve the collaborator check before loading vehicle details.
             if (!_userLogic.UserCanEditVehicle(GetUserID(), existingReminder.VehicleId, HouseholdPermission.View))
-            {
                 return Json(OperationResponse.Failed("Access Denied"));
-            }
+
+            var vehicle = _dataAccess.GetVehicleById(existingReminder.VehicleId);
+            if (vehicle is null || vehicle.Id != existingReminder.VehicleId || !string.IsNullOrWhiteSpace(vehicle.SoldDate) ||
+                existingReminder.Metric is not (ReminderMetric.Date or ReminderMetric.Both) || existingReminder.Date == default)
+                return Json(unavailable);
+
             var reminderUrgency = _reminderHelper.GetReminderRecordViewModels(new List<ReminderRecord> { existingReminder }, 0, DateTime.Now).FirstOrDefault();
             return PartialView("_ReminderRecordCalendarModal", reminderUrgency);
         }
