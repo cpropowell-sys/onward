@@ -2,11 +2,12 @@
 @model IReadOnlyList<OnwardPilotPlanner.Run>
 @{
     ViewData["Title"] = "Automation planner";
+    var cars = (List<PlannerVehicle>)ViewData["PreviewVehicles"]!;
     var unavailable = (bool?)ViewData["StorageUnavailable"] == true;
     var notice = TempData["PilotNotice"] as string;
     static string Explain(string scenario) => scenario switch
     {
-        "due" => "The service is due and the advisor approved the draft. This fictional example stops before delivery.",
+        "due" => "In this scenario, the service is due and the advisor has approved the draft. This does not check the selected reminder’s status.",
         "not-due" => "Wait until the next service date or mileage milestone before following up.",
         "quiet" => "Wait until the driver’s local quiet hours end. Check consent and service status again then.",
         "booked" => "The driver already has an appointment. No booking reminder is needed.",
@@ -21,12 +22,37 @@
 <main class="ow-pilot">
     <a asp-controller="Home" asp-action="Index">Back to Service Desk</a>
     <h1>Automation planner</h1>
-    <p class="ow-pilot-banner"><strong>Simulation only.</strong> Uses sample data and never sends a text.</p>
+    <p class="ow-pilot-banner"><strong>Preview only. No texts are sent.</strong> Choose a vehicle to see a draft. Simulation history saves the scenario and run time, not the vehicle or message.</p>
     @if (!string.IsNullOrWhiteSpace(notice)) { <p role="status">@notice</p> }
     @if (unavailable) { <p role="alert">Simulation history is unavailable. No changes were made.</p> }
     <div class="ow-pilot-grid">
         <section aria-labelledby="ow-plan-title">
-            <h2 id="ow-plan-title">Plan a sample follow-up</h2>
+            <h2 id="ow-plan-title">Build a preview</h2>
+            <div id="ow-vehicle-preview" data-url="@Url.Action("PreviewReminders", "OnwardPilot")" hidden>
+                <label for="ow-vehicle">Vehicle</label>
+                <select class="form-select" id="ow-vehicle" autocomplete="off">
+                    @if (cars.Count > 0)
+                    {
+                        <optgroup label="Saved vehicles">
+                            @foreach (var car in cars)
+                            {
+                                <option value="@car.Id">@car.Label · #@car.Id</option>
+                            }
+                        </optgroup>
+                    }
+                    <optgroup label="Examples">
+                        <option value="example-civic" data-car="2022 Honda Civic EX" selected>2022 Honda Civic EX · Example</option>
+                        <option value="example-tacoma" data-car="2024 Toyota Tacoma TRD Sport">2024 Toyota Tacoma TRD Sport · Example</option>
+                        <option value="example-rav4" data-car="2021 Toyota RAV4 XLE">2021 Toyota RAV4 XLE · Example</option>
+                    </optgroup>
+                </select>
+                @if (cars.Count == 0) { <small>No saved vehicles yet. Add one in Vehicles or try an example.</small> }
+                <label for="ow-service">Service</label>
+                <select class="form-select" id="ow-service" autocomplete="off"></select>
+                <small id="ow-service-hint"></small>
+                <a class="ow-mobile-preview" href="#ow-preview-title">Jump to preview</a>
+            </div>
+            <noscript>Enable JavaScript to preview vehicle reminders.</noscript>
             <form asp-controller="OnwardPilot" asp-action="Run" method="post">
                 <input type="hidden" name="id" value="@Guid.NewGuid()" />
                 <label for="ow-scenario">Sample scenario</label>
@@ -40,20 +66,21 @@
                 <select class="form-select" id="ow-delay" name="minutes">
                     <option value="0">Now</option><option value="1">In 1 minute</option><option value="5">In 5 minutes</option>
                 </select>
-                @if (!unavailable) { <button type="submit" class="btn btn-primary">Save and run simulation</button> }
+                @if (!unavailable) { <button type="submit" class="btn btn-primary">Run sample scenario</button> }
             </form>
         </section>
         <section aria-labelledby="ow-preview-title">
-            <h2 id="ow-preview-title">Expected outcome</h2>
+            <h2 id="ow-preview-title" tabindex="-1">Sample outcome</h2>
             <div aria-live="polite" aria-atomic="true">
+                <p id="ow-choice"></p>
                 <strong id="ow-pilot-decision"></strong>
                 <p id="ow-pilot-explanation">Run a sample to see the decision in simulation history.</p>
                 <div id="ow-pilot-draft" hidden>
-                    <strong>Sample driver text</strong>
-                    <p class="ow-sample">Hi Maya, it’s Daniel at Valley Auto. Your Civic is due for an oil change. Fresh oil helps protect moving engine parts. Want me to help find a time this week?</p>
+                    <strong>Message preview · not sent</strong>
+                    <p class="ow-sample" id="ow-draft-text"></p>
                 </div>
             </div>
-            <small>These are preset examples, not live consent checks. To review a real draft or add a video link, open <strong>Service Desk → Review</strong>.</small>
+            <small>Scenarios simulate a decision. They don’t check consent, change reminders or schedule a text.</small>
         </section>
     </div>
     <section class="ow-pilot-history" aria-labelledby="ow-twilio-title">
@@ -96,18 +123,4 @@
         }
     </section>
 </main>
-<script>
-    (() => {
-        const scenario = document.getElementById('ow-scenario');
-        function preview() {
-            const option = scenario.selectedOptions[0];
-            if (!option) return;
-            document.getElementById('ow-pilot-decision').textContent = option.dataset.decision;
-            document.getElementById('ow-pilot-explanation').textContent = option.dataset.explanation;
-            document.getElementById('ow-pilot-draft').hidden = option.value !== 'due';
-        }
-        scenario.addEventListener('change', preview);
-        window.addEventListener('pageshow', preview);
-        preview();
-    })();
-</script>
+<script src="~/js/onward-planner.js" asp-append-version="true"></script>

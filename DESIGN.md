@@ -40,3 +40,7 @@ Use the shared service templates and show the actual due date or odometer, locat
 ## Acceptance checks
 
 Test keyboard navigation, light and dark themes, narrow and wide layouts, long names, duplicate models, unavailable lookups, validation errors and an empty shop. Verify that saving once creates one vehicle, and that Save & set reminder opens that vehicle. Recheck the calendar, queue filters and account permissions.
+
+### Vehicle previews in the automation planner
+
+Keep vehicle and service controls outside the simulation and SMS forms. Show a labeled example until an advisor selects an active saved record. Use #record only in the picker, and use shared service wording, never free-text reminder descriptions or notes. Only the approved simulation scenario can display a draft. Simulation runs do not store a vehicle selection. The legacy connection check is separate and cannot deliver a text.

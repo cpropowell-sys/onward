@@ -5,9 +5,9 @@
 .ow-pilot-banner{padding:12px 16px;border-radius:var(--ow-radius);background:var(--ow-tint);color:var(--ow-ink)}
 .ow-pilot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .ow-pilot-grid section,.ow-pilot-history{border:1px solid var(--ow-line);background:var(--ow-paper);border-radius:var(--ow-panel);padding:clamp(14px,3vw,24px)}
-.ow-pilot form label{display:block;font-weight:650;margin:12px 0 5px}
-.ow-pilot form select,.ow-pilot .btn{min-height:44px}
-.ow-pilot form select{font-size:16px}
+.ow-pilot label{display:block;font-weight:650;margin:12px 0 5px}
+.ow-pilot select,.ow-pilot .btn{min-height:44px}
+.ow-pilot select{font-size:16px}
 .ow-pilot form .btn{margin-top:12px}
 .ow-pilot .ow-sample{padding:12px;border:1px solid var(--ow-line);border-radius:var(--ow-radius);line-height:1.55}
 .ow-pilot .ow-pilot-history{margin-top:16px}
@@ -16,3 +16,15 @@
 .ow-run-list li{padding:12px 0;border-top:1px solid var(--ow-line);overflow-wrap:anywhere}
 .ow-pilot :focus-visible{outline:3px solid var(--ow-focus);outline-offset:3px}
 @media(max-width:640px){.ow-pilot-grid{grid-template-columns:minmax(0,1fr)}.ow-run-list li{align-items:flex-start}}
+.ow-pilot-grid section{min-width:0;overflow-wrap:anywhere}
+.ow-pilot select{max-width:100%;text-overflow:ellipsis}
+.ow-pilot small{display:block;color:var(--ow-muted);line-height:1.5}
+.ow-pilot select+small{margin-top:6px}
+.ow-pilot #ow-choice{font-weight:650;padding-bottom:12px;border-bottom:1px solid var(--ow-line)}
+.ow-pilot #ow-pilot-decision{color:var(--ow-accent)}
+.ow-pilot .ow-sample{background:var(--ow-tint);padding:16px;margin:8px 0 16px;white-space:pre-line}
+.ow-mobile-preview{display:none}
+@media(max-width:640px){
+    .ow-mobile-preview{display:inline-flex;align-items:center;min-height:44px}
+    #ow-preview-title{scroll-margin-top:20px}
+}
