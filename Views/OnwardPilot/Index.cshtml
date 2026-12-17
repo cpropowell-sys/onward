@@ -48,8 +48,9 @@
                 </select>
                 @if (cars.Count == 0) { <small>No saved vehicles yet. Add one in Vehicles or try an example.</small> }
                 <label for="ow-service">Service</label>
-                <select class="form-select" id="ow-service" autocomplete="off"></select>
-                <small id="ow-service-hint"></small>
+                <select class="form-select" id="ow-service" aria-describedby="ow-service-hint" autocomplete="off"></select>
+                <small id="ow-service-hint" role="status"></small>
+                <button type="button" class="btn btn-outline-secondary mt-2" id="ow-lookup-retry" aria-describedby="ow-service-hint" hidden>Retry reminders</button>
                 <a class="ow-mobile-preview" href="#ow-preview-title">Jump to preview</a>
             </div>
             <noscript>Enable JavaScript to preview vehicle reminders.</noscript>
