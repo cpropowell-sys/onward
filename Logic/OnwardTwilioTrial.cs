@@ -40,7 +40,6 @@ internal static class OnwardTwilioTrial
     private static bool ValidSid(string s) => Regex.IsMatch(s, @"\AAC[0-9a-fA-F]{32}\z");
     private static bool ValidFrom(string s) => Regex.IsMatch(s, @"\A\+[1-9][0-9]{6,14}\z");
     private static bool ValidToken(string s) => Regex.IsMatch(s, @"\A[0-9a-fA-F]{32}\z");
-    private static bool ValidFrom(string s) => Regex.IsMatch(s, @"\A\+[1-9][0-9]{6,14}\z");
     private static bool ValidTo(string s) => Regex.IsMatch(s, @"\A\+1[2-9][0-9]{2}[2-9][0-9]{6}\z");
 
     internal static IReadOnlyList<string> SettingIssues()
