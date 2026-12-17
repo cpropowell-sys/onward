@@ -1,3 +1,4 @@
+using CarCareTracker.External.Interfaces;
 using CarCareTracker.Helper;
 using CarCareTracker.Logic;
 using CarCareTracker.Models;
@@ -10,7 +11,8 @@ namespace CarCareTracker.Controllers;
 [AutoValidateAntiforgeryToken]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class OnwardPilotController(OnwardPilotPlanner planner, IConfigHelper config,
-    IConfiguration settings, IWebHostEnvironment environment) : Controller
+    IConfiguration settings, IWebHostEnvironment environment,
+    IVehicleDataAccess vehicles, IReminderRecordDataAccess reminders) : Controller
 {
     private bool Available() => config.GetServerAuthEnabled() &&
         !StaticHelper.CheckConfigBoolean(settings, "ONWARD_DISABLE_DRY_RUN");
@@ -21,6 +23,10 @@ public sealed class OnwardPilotController(OnwardPilotPlanner planner, IConfigHel
     public IActionResult Index()
     {
         if (!Available()) return StatusCode(403);
+        ViewData["PreviewVehicles"] = vehicles.GetVehicles()
+            .Where(PlannerVehicle.IsActive)
+            .Select(PlannerVehicle.ForPicker)
+            .OrderBy(v => v.Label).ThenBy(v => v.Id).ToList();
         ViewData["TwilioReady"] = OnwardTwilioTestProbe.Ready;
         ViewData["TwilioTrial"] = OnwardTwilioTrial.GetAvailability(TrialDataRoot);
         try { return View(planner.Read()); }
@@ -29,6 +35,24 @@ public sealed class OnwardPilotController(OnwardPilotPlanner planner, IConfigHel
             ViewData["StorageUnavailable"] = true;
             return View(Array.Empty<OnwardPilotPlanner.Run>());
         }
+    }
+
+    // Read only. Require an explicit selection and never serialize a full vehicle or reminder.
+    [HttpPost]
+    [RequestSizeLimit(8192)]
+    public IActionResult PreviewReminders([FromForm] int vehicleId)
+    {
+        if (!Available()) return StatusCode(403);
+        if (!ModelState.IsValid || vehicleId <= 0) return BadRequest();
+        var vehicle = vehicles.GetVehicles().FirstOrDefault(v => v.Id == vehicleId && PlannerVehicle.IsActive(v));
+        if (vehicle is null) return NotFound();
+
+        var unit = vehicle.UseHours ? "h" : config.GetUserConfig(User).UseMPG ? "mi" : "km";
+        var choices = reminders.GetReminderRecordsByVehicleId(vehicle.Id)
+            .Where(r => r.VehicleId == vehicle.Id)
+            .OrderBy(r => r.Id)
+            .Select(r => PlannerVehicle.Service(r, unit)).ToList();
+        return Json(new { label = PlannerVehicle.ForPicker(vehicle).Label, choices });
     }
 
     [HttpPost]
