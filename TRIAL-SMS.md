@@ -13,6 +13,7 @@ Use this only in the empty **staging** environment. This is separate from the lo
    | `ONWARD_TWILIO_TRIAL_ACCOUNT_SID` | The Account SID from your limited-trial Twilio account |
    | `ONWARD_TWILIO_TRIAL_AUTH_TOKEN` | The corresponding Auth Token; seal this variable |
    | `ONWARD_TWILIO_TRIAL_TO` | Your own US phone number, verified in the Twilio trial, in `+1` format |
+   | `ONWARD_TWILIO_TRIAL_FROM` | The read-only trial sender shown under **From** in Twilio Console → **Try out SMS** for that recipient, with `+` and no spaces; not your phone number |
 
    Add secrets to [Railway service variables](https://docs.railway.com/variables), not GitHub, chat, or any public frontend. Keep these off Production.
 3. Deploy the staging service. If you need a web address, open **Settings → Networking → Generate Domain** for **staging**. Open it and enable sign-in under **Settings → Admin → Enable Authentication**, then sign in as that staging administrator. Use unique credentials and no real shop data.

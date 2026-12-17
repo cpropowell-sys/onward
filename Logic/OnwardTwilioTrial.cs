@@ -33,11 +33,14 @@ internal static class OnwardTwilioTrial
     private const string EnabledKey = "ONWARD_TWILIO_TRIAL_ENABLED";
     private const string AccountKey = "ONWARD_TWILIO_TRIAL_ACCOUNT_SID";
     private const string TokenKey = "ONWARD_TWILIO_TRIAL_AUTH_TOKEN";
+    private const string FromKey = "ONWARD_TWILIO_TRIAL_FROM";
     private const string ToKey = "ONWARD_TWILIO_TRIAL_TO";
     private static string Read(string key) => Environment.GetEnvironmentVariable(key) ?? "";
     private static bool Enabled(string s) => string.Equals(s, "true", StringComparison.Ordinal);
     private static bool ValidSid(string s) => Regex.IsMatch(s, @"\AAC[0-9a-fA-F]{32}\z");
+    private static bool ValidFrom(string s) => Regex.IsMatch(s, @"\A\+[1-9][0-9]{6,14}\z");
     private static bool ValidToken(string s) => Regex.IsMatch(s, @"\A[0-9a-fA-F]{32}\z");
+    private static bool ValidFrom(string s) => Regex.IsMatch(s, @"\A\+[1-9][0-9]{6,14}\z");
     private static bool ValidTo(string s) => Regex.IsMatch(s, @"\A\+1[2-9][0-9]{2}[2-9][0-9]{6}\z");
 
     internal static IReadOnlyList<string> SettingIssues()
@@ -48,15 +51,18 @@ internal static class OnwardTwilioTrial
         if (!ValidSid(Read(AccountKey))) issues.Add(AccountKey + ": paste the Account SID beginning with AC, not an API Key SID.");
         if (!ValidToken(Read(TokenKey))) issues.Add(TokenKey + ": paste the Primary Auth Token and seal the variable.");
         if (!ValidTo(Read(ToKey))) issues.Add(ToKey + ": enter your verified US number as +1 followed by ten digits, without spaces.");
+        if (!ValidFrom(Read(FromKey))) issues.Add(FromKey + ": enter the Twilio trial From number shown in Try out SMS, in + format without spaces.");
+        else if (Read(FromKey) == Read(ToKey)) issues.Add(FromKey + ": use the Twilio trial sender, not your recipient number.");
         return issues;
     }
 
-    private static bool ReadSettings(out string sid, out string token, out string to)
+    private static bool ReadSettings(out string sid, out string token, out string to, out string from)
     {
         sid = Read(AccountKey);
         token = Read(TokenKey);
         to = Read(ToKey);
-        return IsStaging && Enabled(Read(EnabledKey)) && ValidSid(sid) && ValidToken(token) && ValidTo(to);
+        from = Read(FromKey);
+        return IsStaging && Enabled(Read(EnabledKey)) && ValidSid(sid) && ValidToken(token) && ValidTo(to) && ValidFrom(from) && from != to;
     }
 
     private static string SlotPath(string dataRoot, int slot) =>
@@ -97,7 +103,7 @@ internal static class OnwardTwilioTrial
     internal static Availability GetAvailability(string dataRoot)
     {
         if (!IsStaging) return new(State.NotStaging, 0);
-        if (!ReadSettings(out _, out _, out _)) return new(State.NotConfigured, 0);
+        if (!ReadSettings(out _, out _, out _, out _)) return new(State.NotConfigured, 0);
         if (!Directory.Exists(dataRoot)) return new(State.Unavailable, 0);
         try
         {
@@ -113,7 +119,7 @@ internal static class OnwardTwilioTrial
     internal static async Task<string> SendAttemptAsync(string dataRoot, CancellationToken cancellationToken,
         HttpClient? testClient = null)
     {
-        if (!ReadSettings(out var sid, out var token, out var to))
+        if (!ReadSettings(out var sid, out var token, out var to, out var from))
             return "The Twilio trial is not configured. No text was requested.";
         if (cancellationToken.IsCancellationRequested)
             return "The request was cancelled before sending.";
@@ -156,11 +162,11 @@ internal static class OnwardTwilioTrial
                 return "Staging could not reserve an attempt. No text was requested.";
             }
 
-            return await RequestAsync(sid, token, to, cancellationToken, testClient ?? Client);
+            return await RequestAsync(sid, token, to, from, cancellationToken, testClient ?? Client);
         }
     }
 
-    private static async Task<string> RequestAsync(string sid, string token, string to,
+    private static async Task<string> RequestAsync(string sid, string token, string to, string from,
         CancellationToken cancellationToken, HttpClient client)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post,
@@ -170,6 +176,7 @@ internal static class OnwardTwilioTrial
         request.Content = new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["To"] = to,
+            ["From"] = from,
             ["Body"] = "sms_appointment_reminders"
         });
 
