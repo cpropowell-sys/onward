@@ -62,7 +62,7 @@
                         <option value="@scenario.Key" data-decision="@OnwardPilotPlanner.Decide(scenario.Key)" data-explanation="@Explain(scenario.Key)">@scenario.Value</option>
                     }
                 </select>
-                <label for="ow-delay">Run the simulation</label>
+                <label for="ow-delay">Simulation timing</label>
                 <select class="form-select" id="ow-delay" name="minutes">
                     <option value="0">Now</option><option value="1">In 1 minute</option><option value="5">In 5 minutes</option>
                 </select>
@@ -83,20 +83,16 @@
             <small>Scenarios simulate a decision. They don’t check consent, change reminders or schedule a text.</small>
         </section>
     </div>
-    <section class="ow-pilot-history" aria-labelledby="ow-twilio-title">
-        <h2 id="ow-twilio-title">Twilio connection test</h2>
-        @if (ViewData["TwilioReady"] is true)
-        {
-            <p>Run one API check with Twilio’s test numbers. The expected result is a rejection (21614). No customer data is used and live texting stays off.</p>
+    @if (ViewData["TwilioReady"] is true)
+    {
+        <section class="ow-pilot-history" aria-labelledby="ow-twilio-title">
+            <h2 id="ow-twilio-title">Legacy Twilio connection test</h2>
+            <p>This checks the legacy test credentials separately from the preview. It uses test numbers and cannot deliver a text.</p>
             <form asp-controller="OnwardPilot" asp-action="CheckTwilio" method="post">
                 <button type="submit" class="btn btn-outline-secondary">Check Twilio connection</button>
             </form>
-        }
-        else
-        {
-            <p>Not configured. Add the Twilio test credentials in Railway and enable the test to check the connection. Simulations work without Twilio.</p>
-        }
-    </section>
+        </section>
+    }
     <section class="ow-pilot-history" aria-labelledby="ow-history-title">
         <div class="ow-pilot-history-head"><h2 id="ow-history-title">Simulation history</h2><a asp-action="Index" class="btn btn-outline-secondary">Refresh results</a></div>
         @if (!unavailable && Model.Count == 0) { <p>No runs yet. Choose a sample above to see what would happen.</p> }
