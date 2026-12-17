@@ -42,7 +42,7 @@ public sealed record PlannerVehicle(int Id, string Label)
         List<string> due = [];
         if (reminder.Metric is ReminderMetric.Date or ReminderMetric.Both && reminder.Date != default)
             due.Add(reminder.Date.ToString("MMM d, yyyy", CultureInfo.InvariantCulture));
-        if (reminder.Metric is ReminderMetric.Odometer or ReminderMetric.Both && reminder.Mileage > 0)
+        if (reminder.Metric is ReminderMetric.Odometer or ReminderMetric.Both && reminder.Mileage >= 0)
             due.Add(reminder.Mileage.ToString("N0", CultureInfo.InvariantCulture) + " " + unit);
         return new { service, timing = string.Join(" or ", due) };
     }

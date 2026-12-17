@@ -40,8 +40,8 @@ public sealed class OnwardPilotController(OnwardPilotPlanner planner, IConfigHel
     {
         if (!Available()) return StatusCode(403);
         if (!ModelState.IsValid || vehicleId <= 0) return BadRequest();
-        var vehicle = vehicles.GetVehicles().FirstOrDefault(v => v.Id == vehicleId && PlannerVehicle.IsActive(v));
-        if (vehicle is null) return NotFound();
+        var vehicle = vehicles.GetVehicleById(vehicleId);
+        if (vehicle is null || vehicle.Id != vehicleId || !PlannerVehicle.IsActive(vehicle)) return NotFound();
 
         var unit = vehicle.UseHours ? "h" : config.GetUserConfig(User).UseMPG ? "mi" : "km";
         var choices = reminders.GetReminderRecordsByVehicleId(vehicle.Id)
