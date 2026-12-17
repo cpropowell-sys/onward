@@ -30,17 +30,33 @@ internal static class OnwardTwilioTrial
     internal static bool IsStaging => string.Equals(
         Environment.GetEnvironmentVariable("RAILWAY_ENVIRONMENT_NAME"), "staging", StringComparison.Ordinal);
 
+    private const string EnabledKey = "ONWARD_TWILIO_TRIAL_ENABLED";
+    private const string AccountKey = "ONWARD_TWILIO_TRIAL_ACCOUNT_SID";
+    private const string TokenKey = "ONWARD_TWILIO_TRIAL_AUTH_TOKEN";
+    private const string ToKey = "ONWARD_TWILIO_TRIAL_TO";
+    private static string Read(string key) => Environment.GetEnvironmentVariable(key) ?? "";
+    private static bool Enabled(string s) => string.Equals(s, "true", StringComparison.Ordinal);
+    private static bool ValidSid(string s) => Regex.IsMatch(s, @"\AAC[0-9a-fA-F]{32}\z");
+    private static bool ValidToken(string s) => Regex.IsMatch(s, @"\A[0-9a-fA-F]{32}\z");
+    private static bool ValidTo(string s) => Regex.IsMatch(s, @"\A\+1[2-9][0-9]{2}[2-9][0-9]{6}\z");
+
+    internal static IReadOnlyList<string> SettingIssues()
+    {
+        var issues = new List<string>();
+        if (!IsStaging) return issues;
+        if (!Enabled(Read(EnabledKey))) issues.Add(EnabledKey + ": set the value to true.");
+        if (!ValidSid(Read(AccountKey))) issues.Add(AccountKey + ": paste the Account SID beginning with AC, not an API Key SID.");
+        if (!ValidToken(Read(TokenKey))) issues.Add(TokenKey + ": paste the Primary Auth Token and seal the variable.");
+        if (!ValidTo(Read(ToKey))) issues.Add(ToKey + ": enter your verified US number as +1 followed by ten digits, without spaces.");
+        return issues;
+    }
+
     private static bool ReadSettings(out string sid, out string token, out string to)
     {
-        sid = Environment.GetEnvironmentVariable("ONWARD_TWILIO_TRIAL_ACCOUNT_SID") ?? "";
-        token = Environment.GetEnvironmentVariable("ONWARD_TWILIO_TRIAL_AUTH_TOKEN") ?? "";
-        to = Environment.GetEnvironmentVariable("ONWARD_TWILIO_TRIAL_TO") ?? "";
-        // This validates the format, not ownership or Twilio verification.
-        return IsStaging
-            && string.Equals(Environment.GetEnvironmentVariable("ONWARD_TWILIO_TRIAL_ENABLED"), "true", StringComparison.Ordinal)
-            && Regex.IsMatch(sid, @"\AAC[0-9a-fA-F]{32}\z")
-            && Regex.IsMatch(token, @"\A[0-9a-fA-F]{32}\z")
-            && Regex.IsMatch(to, @"\A\+1[2-9][0-9]{2}[2-9][0-9]{6}\z");
+        sid = Read(AccountKey);
+        token = Read(TokenKey);
+        to = Read(ToKey);
+        return IsStaging && Enabled(Read(EnabledKey)) && ValidSid(sid) && ValidToken(token) && ValidTo(to);
     }
 
     private static string SlotPath(string dataRoot, int slot) =>
@@ -170,7 +186,7 @@ internal static class OnwardTwilioTrial
                 var code = await ReadErrorCodeAsync(response.Content, deadline.Token);
                 return code.HasValue
                     ? $"Twilio declined the trial request (code {code.Value}). Check Twilio Logs. Onward won’t retry automatically."
-                    : "Twilio declined the trial request. Check Twilio Logs. Onward won’t retry automatically.";
+                    : $"Twilio declined the trial request (HTTP {(int)response.StatusCode}). Check Twilio Logs. Onward won’t retry automatically.";
             }
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or OperationCanceledException)
