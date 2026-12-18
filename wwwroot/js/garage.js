@@ -175,6 +175,8 @@ function initCalendar() {
     const dayPicker=pane.querySelector('#owAgendaDate');
     if(!data||!status||!dayPicker)return;
     const counts=JSON.parse(data.textContent || '{}');
+    const todayKey=data.dataset.today || onwardCalendarDate(new Date());
+    const dateFromKey=key=>{ const [y,m,d]=key.split('-').map(Number); return new Date(y,m-1,d); };
     const groups=Array.from(pane.querySelectorAll('[data-ow-agenda-date]'));
     const total=Object.values(counts).reduce((a,n)=>a+n,0);
     const grid=$(pane.querySelector('.reminderCalendarViewContent'));
@@ -185,11 +187,12 @@ function initCalendar() {
         status.textContent=total===0?'':key?count+' '+(count===1?'reminder':'reminders')+' on '+key:total+' dated '+(total===1?'reminder':'reminders');
     }
     grid.datepicker({
-        format:getShortDatePattern().pattern,todayHighlight:true,weekStart:getGlobalConfig().firstDayOfWeek,
+        format:getShortDatePattern().pattern,todayHighlight:false,defaultViewDate:dateFromKey(todayKey),weekStart:getGlobalConfig().firstDayOfWeek,
         beforeShowDay(date) {
             const key=onwardCalendarDate(date), count=counts[key];
-            return count?{classes:'reminder-exist',tooltip:count+' '+(count===1?'reminder':'reminders'),
-                content:'<span class="ow-calendar-dot-day">'+date.getDate()+'<span class="ow-day-count">'+count+'</span></span>'}:undefined;
+            const todayClass=key===todayKey?'today':'';
+            return count?{classes:['reminder-exist',todayClass].filter(Boolean).join(' '),tooltip:count+' '+(count===1?'reminder':'reminders'),
+                content:'<span class="ow-calendar-dot-day">'+date.getDate()+'<span class="ow-day-count">'+count+'</span></span>'}:todayClass?{classes:todayClass}:undefined;
         }
     }).on('changeDate', e=>{
         if(!e.date)return;
@@ -198,13 +201,12 @@ function initCalendar() {
     dayPicker.addEventListener('change',()=>{
         const key=dayPicker.value;
         if(key) {
-            const [y,m,d]=key.split('-').map(Number);
-            grid.datepicker('setDate',new Date(y,m-1,d));
+            grid.datepicker('setDate',dateFromKey(key));
         } else { grid.datepicker('clearDates'); dayPicker.value=''; }
         filter(key);
     });
     pane.querySelector('#owCalToday').addEventListener('click',()=>{
-        dayPicker.value=onwardCalendarDate(new Date());
+        dayPicker.value=todayKey;
         dayPicker.dispatchEvent(new Event('change'));
     });
     pane.querySelector('#owCalAll').addEventListener('click',()=>{
