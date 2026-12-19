@@ -60,9 +60,13 @@ async function loadOnwardVehicleDirectory(selectSaved=false){
     retry.onclick=()=>loadOnwardVehicleDirectory();
     el('owDirectoryManual').onclick=()=>showAddVehicleModal({make:make.value,year:onwardDirectorySearch([],q.value,make.value,'catalog').year});
     const request=++st.last;
+    st.controller?.abort();
+    const controller=new AbortController();
+    st.controller=controller;
+    const timeout=setTimeout(()=>controller.abort(),8000);
     st.loading=true;st.failed=false;filters();display();
     try {
-        const res=await fetch('/Home/ServiceVehicles');
+        const res=await fetch('/Home/ServiceVehicles',{signal:controller.signal});
         if(!res.ok)throw Error();
         const data=await res.json();
         if(request!==st.last)return;
@@ -71,5 +75,8 @@ async function loadOnwardVehicleDirectory(selectSaved=false){
         if(!st.initialized&&!st.saved.length&&st.mode==='saved')st.mode='catalog';
         st.initialized=true;
     } catch {if(request===st.last)st.failed=true}
-    finally {if(request===st.last){st.loading=false;filters();display()}}
+    finally {
+        clearTimeout(timeout);
+        if(request===st.last){st.controller=null;st.loading=false;filters();display()}
+    }
 }
