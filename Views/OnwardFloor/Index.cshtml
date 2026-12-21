@@ -1,0 +1,43 @@
+@using CarCareTracker.Helper
+@inject IConfigHelper config
+@{
+    ViewData["Title"] = "Shop floor";
+    var prefs = config.GetUserConfig(User);
+    var signedIn = User.IsInRole("CookieAuth") || User.IsInRole("APIAuth");
+}
+@section Scripts {
+    <link rel="stylesheet" href="~/css/onward-floor.css" asp-append-version="true" />
+    <script src="~/js/onward-texts.js" asp-append-version="true" defer></script>
+    <script src="~/js/onward-floor.js" asp-append-version="true" defer></script>
+}
+<div class="sf" id="sf" data-unit="@(prefs.UseMPG ? "mi" : "km")" data-user="@(signedIn ? User.Identity?.Name : "")">
+    @Html.AntiForgeryToken()
+    <header class="sf-bar">
+        <a class="sf-iconbtn" href="/Home" aria-label="Back to the service desk"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+        <h1>Shop floor</h1>
+        <nav class="sf-switch" aria-label="Sections">
+            <a href="#jobs" data-section="jobs"><i class="bi bi-wrench" aria-hidden="true"></i> Jobs</a>
+            <a href="#texts" data-section="texts"><i class="bi bi-chat-text" aria-hidden="true"></i> Texts <b id="sfUnread" hidden></b></a>
+        </nav>
+        <button type="button" class="sf-btn sf-primary" id="sfNew"><i class="bi bi-plus-lg" aria-hidden="true"></i> New job</button>
+    </header>
+    <div class="sf-panes">
+        <aside class="sf-list">
+            <div class="sf-filters" id="sfFilters">
+                <input type="search" id="sfFind" class="sf-input" placeholder="Plate, car or job" aria-label="Find a plate, car or job" autocomplete="off">
+                <div class="sf-seg" role="group" aria-label="Which jobs">
+                    <button type="button" data-who="all" aria-pressed="true">Everyone</button>
+                    <button type="button" data-who="mine" aria-pressed="false">Mine</button>
+                </div>
+                @if (!signedIn) {
+                    <input type="text" id="sfName" class="sf-input" placeholder="Your name, to take jobs" aria-label="Your name" maxlength="40" autocomplete="off">
+                }
+            </div>
+            <p id="sfStatus" role="status"></p>
+            <div id="sfJobs"><p class="sf-empty">Loading jobs…</p></div>
+            <div id="sfThreads" hidden></div>
+        </aside>
+        <main class="sf-detail" id="sfDetail"></main>
+    </div>
+    <dialog class="sf-dialog" id="sfDialog"></dialog>
+</div>

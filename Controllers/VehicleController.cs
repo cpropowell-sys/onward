@@ -125,7 +125,8 @@ namespace CarCareTracker.Controllers
         public IActionResult GetEditVehiclePartialViewById(int vehicleId)
         {
             var data = _dataAccess.GetVehicleById(vehicleId);
-            data.ExtraFields = StaticHelper.AddExtraFields(data.ExtraFields, OnwardTrim.WithTrim(_extraFieldDataAccess.GetExtraFieldsById((int)ImportMode.VehicleRecord).ExtraFields));
+            data.ExtraFields = StaticHelper.AddExtraFields(data.ExtraFields, OnwardJob.WithSpecs(
+                OnwardTrim.WithTrim(_extraFieldDataAccess.GetExtraFieldsById((int)ImportMode.VehicleRecord).ExtraFields), data.ExtraFields));
             return PartialView("_VehicleModal", data);
         }
         [HttpPost]

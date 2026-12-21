@@ -114,6 +114,11 @@ builder.Services.AddSingleton<IVehicleLogic, VehicleLogic>();
 builder.Services.AddSingleton<INotificationLogic, NotificationLogic>();
 
 builder.Services.AddSingleton<OnwardPilotPlanner>();
+if (!string.IsNullOrWhiteSpace(builder.Configuration["POSTGRES_CONNECTION"]))
+    builder.Services.AddSingleton<IOnwardStore, PostgresOnwardStore>();
+else
+    builder.Services.AddSingleton<IOnwardStore, LiteDbOnwardStore>();
+builder.Services.AddSingleton<OnwardTexting>();
 builder.Services.AddHostedService<OnwardPilotWorker>();
 
 //configure automated event logic
@@ -128,6 +133,9 @@ builder.Services.AddSignalR();
 
 //configure Auth
 builder.Services.AddHttpClient();
+// No redirects: the request carries the texting account's credentials.
+builder.Services.AddHttpClient("onward-sms").RemoveAllLoggers()
+    .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false });
 builder.Services.AddDataProtection();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddAuthentication("AuthN").AddScheme<AuthenticationSchemeOptions, Authen>("AuthN", opts => { });

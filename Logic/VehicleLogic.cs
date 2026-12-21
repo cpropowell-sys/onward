@@ -44,6 +44,7 @@ namespace CarCareTracker.Logic
         private readonly IInspectionRecordDataAccess _inspectionRecordDataAccess;
         private readonly IInspectionRecordTemplateDataAccess _inspectionRecordTemplateDataAccess;
         private readonly IEquipmentRecordDataAccess _equipmentRecordDataAccess;
+        private readonly IOnwardStore _onwardStore;
         private readonly ILogger<VehicleLogic> _logger;
 
         public VehicleLogic(
@@ -63,6 +64,7 @@ namespace CarCareTracker.Logic
             IInspectionRecordDataAccess inspectionRecordDataAccess,
             IInspectionRecordTemplateDataAccess inspectionRecordTemplateDataAccess,
             IEquipmentRecordDataAccess equipmentRecordDataAccess,
+            IOnwardStore onwardStore,
             ILogger<VehicleLogic> logger
             ) {
             _serviceRecordDataAccess = serviceRecordDataAccess;
@@ -81,6 +83,7 @@ namespace CarCareTracker.Logic
             _inspectionRecordDataAccess = inspectionRecordDataAccess;
             _inspectionRecordTemplateDataAccess = inspectionRecordTemplateDataAccess;
             _equipmentRecordDataAccess = equipmentRecordDataAccess;
+            _onwardStore = onwardStore;
             _logger = logger;
         }
         public VehicleRecords GetVehicleRecords(int vehicleId)
@@ -621,6 +624,7 @@ namespace CarCareTracker.Logic
         }
         public bool DeleteVehicleRecords(int vehicleId)
         {
+            _onwardStore.Delete("contact", vehicleId.ToString());
             var result = _gasRecordDataAccess.DeleteAllGasRecordsByVehicleId(vehicleId) &&
                 _serviceRecordDataAccess.DeleteAllServiceRecordsByVehicleId(vehicleId) &&
                 _collisionRecordDataAccess.DeleteAllCollisionRecordsByVehicleId(vehicleId) &&

@@ -10,6 +10,14 @@ Use this branch as the Railway GitHub source. The upstream Compose file pulls st
 Use one shop per instance until tenant isolation is implemented. Back up the volume before upgrades. See the upstream LICENSE for LubeLogger attribution.
 
 
+## Shop floor
+
+**Shop floor** (`/OnwardFloor`) is the mechanic's screen. Bookmark it, or add it to the home screen of a bay phone or tablet. It lists every open planner job across the shop's vehicles. A mechanic can start a job, flag it as waiting, add notes and photos, record what the vehicle takes, add due services to the visit and finish with an odometer reading. Finishing creates the usual service history entry.
+
+Waiting status and the mechanic's name are kept as labelled lines in the job notes, and vehicle specs as vehicle extra fields, so no migration is needed. Job notes are copied into service history. Without sign-in, the mechanic's name is remembered only on that device.
+
+Set the `TZ` variable on the host (for example `America/Los_Angeles`). Otherwise finished work is dated by the server clock, which is usually UTC.
+
 ## Owner-style reminder preview
 
 From **Service desk → Review**, add the driver's first name for the current draft. In **Shop voice and service video**, set an optional owner name, choose a writing style, and optionally add a shop-approved HTTPS video link for the selected service. Review or edit the exact text before clicking **Copy text**. Nothing sends automatically. Saved shop defaults and video links are local to this browser; the driver's name and edited draft are not saved.
@@ -26,3 +34,5 @@ Release sequence:
 1. Read the deployment status for the exact commit. Sign in as the root operator and verify Service Desk → Automations. Confirm signed-out and non-root users cannot get to the planner.
 2. Run Due, Opted Out, Quiet Hours and Booked samples, then schedule a one-minute sample. After the due time, refresh results. Restart against the same volume, then confirm history persists. Do not use real driver data for these checks.
 3. Before any delivery integration, select the pilot shop and verified sender. Use a separate provider test environment. Add durable customer and service-cycle IDs, recorded consent and suppression/opt-outs, a recheck before queueing and before transmission, quiet hours in the customer's time zone, rate caps, and monitored delivery. Keep live sending and customer enrollment off until explicitly approved.
+
+Driver texting from the shop floor is manual and one at a time. Setup and rules are in [TEXTING.md](TEXTING.md). Automated or scheduled sending is still not built.

@@ -303,6 +303,15 @@ namespace CarCareTracker.Controllers
             {
                 return Json(OperationResponse.Failed("Access Denied"));
             }
+            // A second tap or a second tablet must not log the same work twice.
+            if (planProgress == PlanProgress.Done && existingRecord.Progress == PlanProgress.Done)
+            {
+                return Json(OperationResponse.Failed("This job is already finished."));
+            }
+            if (planProgress == PlanProgress.Done)
+            {
+                existingRecord.Notes = OnwardJob.Set(existingRecord.Notes, OnwardJob.Waiting, null);
+            }
             existingRecord.Progress = planProgress;
             existingRecord.DateModified = DateTime.Now;
             var result = _planRecordDataAccess.SavePlanRecordToVehicle(existingRecord);

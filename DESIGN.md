@@ -4,6 +4,14 @@
 
 A service adviser should be able to find a car, choose the work and prepare a driver reminder without returning to the dashboard. Keep the current vehicle visible. Put the next action on the same surface as the decision. Preserve manual entry, permission checks, keyboard access and existing shop data.
 
+## Shop floor
+
+Designed for a phone or bay tablet with dirty hands. One list of jobs grouped by state, and one open job: side by side from 900 px, one screen at a time below that with Jobs and Texts along the bottom. The plate is drawn as a plate and is the largest identifier on a job. 48 px targets, one filled action per screen, and every status has a written label. Show only specs the shop has recorded; never suggest or prefill technical values.
+
+## Driver texting
+
+One person presses Send and one text goes to one driver. Nothing is automatic. A driver is texted only after their number and how they agreed are recorded. Every text names the shop, the first says how to stop, and STOP is honoured on every vehicle that shares the number. Show delivery state in words, and never imply a text arrived when it is unconfirmed. Quick messages fill the box for review; they never send.
+
 ## Shared styles
 
 Use the variables in wwwroot/css/onward.css. The light and dark palettes share semantic names.
